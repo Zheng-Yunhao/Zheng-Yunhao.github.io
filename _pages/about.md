@@ -26,4 +26,7 @@ My current work centers on three interconnected areas:
   Studying how heterogeneous real-world data can be responsibly acquired, standardized, governed, integrated, and analyzed to support the generation of reliable, interpretable, and clinically meaningful evidence. My work in this area includes collaboration with the China Multi-Ethnic Cohort (CMEC) on longitudinal population research, multimodal data integration, and broader questions in population health.
 
 ## News
+* **[2026-11-04]** I received the **National Scholarship for Graduate Students**!
+* **[2026-06-02]** My first-authored paper "[Revealing the Latent Structure of the Oral Behaviours Checklist: Integrating Bayesian Factor Analysis and Network Analysis](https://doi.org/10.1111/joor.70239)" has been accepted by **Journal of Oral Rehabilitation (JOR)**!
+* **[2026-05-31]** My first-authored paper "[Development and validation of the short form OHIP-TMD (SF-OHIP-TMD): A four-factor eight-item scale for assessing oral health impact in temporomandibular disorders](https://doi.org/10.1007/s00784-026-06964-y)" has been accepted by **Clinical Oral Investigations (COI)**!
 * **[2025-12]** My first-authored paper "Development and Validation of the Short Form OHIP-TMD (SF-OHIP-TMD)" has been accepted to **IADR 2026 Oral**!
