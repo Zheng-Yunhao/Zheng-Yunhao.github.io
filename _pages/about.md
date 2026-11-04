@@ -29,4 +29,7 @@ My current work centers on three interconnected areas:
 * **[2026-11]** 🎉 Honored to receive the **National Scholarship for Graduate Students**!
 * **[2026-06]** 🚀 Our paper on the [latent structure of the Oral Behaviours Checklist](https://doi.org/10.1111/joor.70239) was accepted by **Journal of Oral Rehabilitation**!
 * **[2026-05]** 🚀 Our paper on the [development and validation of the SF-OHIP-TMD](https://doi.org/10.1007/s00784-026-06964-y) was accepted by **Clinical Oral Investigations**!
+* **[2026-04]** 🚀 Our paper on [latent diffusion models for TMJ CBCT image synthesis](https://doi.org/10.3390/jcm15093344) was published in **Journal of Clinical Medicine**!
+* **[2026-04]** 🚀 Our paper on [oriented object detection for posterior teeth in mixed dentition](https://doi.org/10.1038/s41598-026-50297-5) was published in **Scientific Reports**!
+* **[2026-03]** 🎤 Gave an oral presentation on the SF-OHIP-TMD at [IADR 2026](https://www.iadr.org/events/2026iags/overview) in San Diego!
 * **[2025-12]** My first-authored paper "Development and Validation of the Short Form OHIP-TMD (SF-OHIP-TMD)" has been accepted to **IADR 2026 Oral**!
