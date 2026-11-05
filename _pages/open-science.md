@@ -7,6 +7,13 @@ author_profile: true
 lang: zh-CN
 ---
 
+<div class="open-science-switcher" role="group" aria-label="页面语言 / Page language" hidden>
+  <button type="button" data-open-science-language="zh" lang="zh-CN" aria-pressed="true" aria-controls="open-science-zh">中文</button>
+  <button type="button" data-open-science-language="en" lang="en" aria-pressed="false" aria-controls="open-science-en">English</button>
+</div>
+
+<div id="open-science-zh" data-open-science-content="zh" lang="zh-CN" markdown="1">
+
 我们相信，科学研究的价值不仅在于发表论文，更在于推动知识积累、促进技术进步，并最终惠及患者。对于口腔医学AI研究而言，开放科学不仅有助于提高研究的可重复性和透明度，也能够降低技术门槛，让更多研究人员和临床医生从人工智能的发展中受益。
 
 我们支持开放、可重复和可持续的科研实践，同时认为，负责任的开放科学应当兼顾科学共同体的公共利益与原始研究者的合理权益。基于这一认识，我们提出以下关于口腔AI研究成果开放的观点与承诺。
@@ -68,3 +75,71 @@ lang: zh-CN
 - 在线Demo：在技术与伦理条件允许时，尽可能向研究和临床社区提供便捷的测试途径。
 
 我们希望，口腔AI研究能够发展出一种更加开放、透明、公平且可持续的科研文化，让每一项研究投入都能够创造超越单篇论文的长期价值。
+
+</div>
+
+<div id="open-science-en" data-open-science-content="en" lang="en" markdown="1">
+
+We believe that the value of scientific research lies not only in publishing papers, but also in advancing knowledge, enabling technological progress, and ultimately benefiting patients. In oral healthcare AI research, open science can improve reproducibility and transparency, lower technical barriers, and help more researchers and clinicians benefit from advances in artificial intelligence.
+
+We support open, reproducible, and sustainable research practices. We also believe that responsible open science should balance the public interest of the scientific community with the legitimate interests of the researchers who produced the original work. On this basis, we set out the following positions and commitments on sharing research outputs in oral healthcare AI.
+
+## 1. We support sharing research outputs as fully as possible
+
+We believe that a commitment to open source should go beyond a statement in a paper: research outputs should be genuinely understandable, verifiable, usable, and open to improvement.
+
+Where conditions permit, we encourage the release of complete source code, pretrained model weights, appropriately processed original data or high-quality synthetic data, and the technical documentation and experimental configurations needed to use them.
+
+Sharing pretrained model weights is particularly valuable because it can substantially reduce the technical and computational costs of reproducing and extending research. This is especially important in medical AI research that depends on extensive expert annotation and model training.
+
+We also encourage online demonstration systems (demos) that are accessible to clinicians and researchers without a computing background, allowing them to try, test, and evaluate models without setting up a complex development environment.
+
+Our goal is to make research outputs not only available, but genuinely usable.
+
+## 2. When source code has been promised, we advocate releasing it immediately after online publication
+
+Publication formally brings research findings into the public body of scientific knowledge. For studies that have committed to releasing their code, we believe that the code should be made available as close to publication as possible, rather than remaining indefinitely at the stage of “Code will be available soon.”
+
+For research projects that explicitly commit to releasing source code, we advocate and commit, in principle, to making it public within three days of the paper’s first online publication.
+
+Where possible, the release should include the model implementation, the necessary training and inference scripts, environment and dependency information, and usage documentation, so that other researchers can understand and reproduce the proposed methods.
+
+We believe that a clear, actionable commitment to open source is more valuable than a vague promise without a timeline.
+
+## 3. We consider a limited delay in releasing data and pretrained model weights reasonable
+
+High-quality medical AI research often rests on substantial research effort. Collecting patient data, obtaining clinical expert annotations, ensuring data quality, developing algorithms, and training models can require years of work and considerable resources. These investments often support not only a single paper, but also a series of subsequent studies.
+
+We therefore believe that open science should take account of the legitimate interests of the original research team, particularly those who have made substantial contributions to data collection and curation, expert annotation, and foundation model development. They should have a reasonable window of time to pursue follow-up research using these resources.
+
+There is precedent for this position.
+
+The 2015 report Sharing Clinical Trial Data: Maximizing Benefits, Minimizing Risk, published by the National Academies Press, recommended that the analytical data supporting published clinical trial results be shared no later than six months after publication. The report also noted that this timeframe helps balance the public benefit of rapid data sharing with the competitive advantage that original investigators should have when preparing subsequent publications.
+
+We believe that the research governance principle underlying this recommendation is also relevant to medical AI: open science should encourage knowledge sharing while respecting the work and legitimate interests of those who produce that knowledge.
+
+On this basis, for projects that explicitly commit to releasing data, including synthetic data, or pretrained model weights, we advocate making these resources public no later than six months after the paper’s first online publication. When a project adopts a delayed release policy, we will clearly state the release plan, expected date, and access arrangements in the paper or on the project page, and commit to that plan, avoiding indefinite delays.
+
+Through this limited, transparent, and predictable arrangement, we hope to advance open science while preserving reasonable opportunities for the original research team and its collaborators to pursue follow-up studies.
+
+## 4. We hope to build a fairer culture of open science
+
+We believe that sharing research outputs and respecting the interests of the original researchers are compatible.
+
+Open science depends on people being willing to invest resources in building high-quality datasets, developing foundation models, and maintaining public research tools. The academic community should therefore encourage the use of open resources while fully recognizing the contributions of resource creators, data annotators, clinical collaborators, and algorithm developers.
+
+We support proper citation and appropriate academic recognition for open data, models, and code. We also support transparent and reasonable arrangements within research teams that give contributors to foundational resources priority opportunities to conduct follow-up research.
+
+We believe that a sustainable culture of open science should give due recognition to researchers who share their work and enable those who use it to continue creating new value.
+
+## 5. Closing statement
+
+We support open science and respect the work behind scientific research. Our fundamental position is to share as openly as possible, make clear commitments, deliver on them promptly, and maintain a fair balance between open sharing and the legitimate interests of researchers. Unless otherwise stated, projects that commit to open release will follow these principles:
+
+- Source code: released within three days of the paper’s first online publication.
+- Data and pretrained model weights: released within six months of the paper’s first online publication.
+- Online demos: where technical and ethical conditions permit, we will seek to provide convenient ways for the research and clinical communities to test our models.
+
+We hope that oral healthcare AI research will develop a more open, transparent, fair, and sustainable research culture, allowing every investment in research to create lasting value beyond a single paper.
+
+</div>
