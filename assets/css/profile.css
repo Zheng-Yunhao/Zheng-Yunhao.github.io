@@ -216,7 +216,7 @@ footer a { color: inherit }
 }
 @media (max-width: 540px) {
   .mast { height: 57px }
-  nav { gap: 22px; font-size: 14px }
+  nav { gap: clamp(12px, 4vw, 22px); font-size: 14px }
   .theme { margin-left: 7px }
   .theme svg { width: 18px }
   .identity { gap: 13px; padding-top: 26px }
@@ -237,7 +237,7 @@ footer a { color: inherit }
   footer { flex-wrap: wrap; gap: 10px 20px; font-size: 13px }
   footer span { width: 100% }
 }
-@media (max-width: 355px) {
-  nav { gap: 16px }
+@media (max-width: 374px) {
+  nav { gap: 11px; font-size: 13px }
   .theme { margin-left: 2px }
 }

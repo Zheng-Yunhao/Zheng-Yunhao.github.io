@@ -1,0 +1,32 @@
+<svg viewBox="0 0 430 184" xmlns="http://www.w3.org/2000/svg" fill="none">
+ <defs>
+  <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="#558dc7" stop-opacity=".7"/><stop offset="1" stop-color="#85b7e1" stop-opacity=".14"/>
+  </linearGradient>
+  <g id="node" stroke="#376eaa" stroke-width="1.5" fill="#e7f3ff"><circle r="5.8"/></g>
+  <g id="row" stroke="#6994c0" opacity=".6" stroke-width="1.1">
+   <path d="M0 0 48 45M0 0 48 80M0 0 48 115"/>
+  </g>
+  <g id="network">
+   <g transform="translate(17)">
+    <use href="#row" transform="translate(0 24) skewY(-26.565)"/>
+    <path stroke="#6994c0" opacity=".6" stroke-width="1.1" d="M0 52 48 45M0 52 48 80M0 52 48 115M0 80 48 45M0 80H48M0 80 48 115M0 108 48 45M0 108 48 80M0 108 48 115M0 136 48 45M0 136 48 80M0 136 48 115M48 45 98 63M48 45 98 97M48 80 98 63M48 80 98 97M48 115 98 63M48 115 98 97"/>
+    <use href="#node" y="24"/><use href="#node" y="52"/><use href="#node" y="80"/><use href="#node" y="108"/><use href="#node" y="136"/>
+    <g fill="#87b2db" stroke="#346ba1" stroke-width="1.5">
+     <circle cx="48" cy="45" r="7"/><circle cx="48" cy="80" r="7"/><circle cx="48" cy="115" r="7"/>
+    </g>
+    <g fill="#3e77b2"><circle cx="98" cy="63" r="8"/><circle cx="98" cy="97" r="8"/></g>
+   </g>
+  </g>
+ </defs>
+ <use href="#network"/><use href="#network" transform="translate(430) scale(-1 1)"/>
+ <path d="M131 80h24l-5-4m5 4-5 4M275 80h24l-5-4m5 4-5 4" stroke="#527fa9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M158 113c42 0 32-78 57-78s15 78 57 78" fill="url(#area)" stroke="#437bb5" stroke-width="2.2"/>
+ <path d="M158 113h114m-57 0V35" stroke="#5689bd" stroke-dasharray="3 3"/>
+ <path d="M232 113V59" stroke="#305d91" stroke-width="2"/>
+ <circle cx="232" cy="59" r="4" fill="#305d91"/>
+ <g font-family="Georgia,serif" font-size="17" text-anchor="middle" fill="#3e658c">
+  <text x="66" y="171">Encoder</text><text x="215" y="171">Latent space</text><text x="364" y="171">Decoder</text>
+  <text x="232" y="134" font-style="italic">z</text>
+ </g>
+</svg>

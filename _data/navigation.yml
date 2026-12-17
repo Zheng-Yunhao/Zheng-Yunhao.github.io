@@ -13,6 +13,9 @@ main:
 
   - title: "Toolkit"
     url: /toolkit/
+
+  - title: "Teaching"
+    url: /teaching/
     
   # - title: "Talks"
   #   url: /talks/    

@@ -1,0 +1,110 @@
+.courses { padding-block: 45px 80px }
+.course, .lecture-head .wrap { display: grid; align-items: center; grid-template-columns: 1.32fr 1fr; gap: 7%; padding-block: 24px }
+.course h3 { font: 37px/1.2 var(--serif); margin-bottom: 17px }
+.course p + p { margin-top: 12px }
+.course .tool-links { margin-top: 26px }
+.course img, .lecture-head img { width: 100%; height: auto }
+[data-theme=dark] :is(.course,.lecture-head) img { filter: brightness(1.65) saturate(.75) }
+.lecture-head { background: var(--wash); border-block: 1px solid var(--line) }
+.lecture-head .wrap { grid-template-columns: 1.7fr 1fr; padding-block: 28px }
+.lecture-head a { font-size: 15px }
+.lecture-head h1 { font-size: clamp(36px,4vw,54px); margin: 9px 0 11px }
+.lecture-head p { font-size: 15px; color: var(--quiet) }
+.lecture-head p span { padding-inline: 6px }
+.reader { display: grid; grid-template-columns: minmax(230px,26%) minmax(0,1fr); gap: 6%; padding-block: 48px 80px }
+.guide { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; font-size: 14px }
+summary, .reader button { cursor: pointer; color: var(--blue) }
+summary { list-style: none; display: flex; align-items: center; gap: 10px; font-weight: 600 }
+summary::-webkit-details-marker { display: none }
+summary::before { content:''; flex: none; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(-45deg) }
+details[open] > summary::before { transform: translateY(-2px) rotate(45deg) }
+.contents summary { font: 24px/1.3 var(--serif); color: var(--heading); padding: 2px 10px }
+.contents summary::before { order: 1; margin-left: auto }
+.contents div { margin-top: 13px }
+.contents a { display: flex; gap: 11px; line-height: 1.45; padding: 7px 9px; color: var(--ink); border-left: 2px solid transparent }
+.contents a span { color: var(--quiet); font-variant-numeric: tabular-nums }
+.contents a[aria-current], .contents a:hover { background: var(--wash); color: var(--blue); text-decoration: none }
+.contents a[aria-current] { border-color: var(--mark); font-weight: 600 }
+.actions { display: flex; justify-content: space-between; margin-top: 16px; padding: 9px 10px 2px; border-top: 1px solid var(--line) }
+.reader button { background: none; border: none; font: 500 14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; padding: 4px 0 }
+.reader button:hover { text-decoration: underline; text-underline-offset: 3px }
+.notes { min-width: 0; font: 19px/1.68 var(--serif); color: var(--ink); overflow-wrap: anywhere }
+.chapter, .result, .proof { scroll-margin-top: 26px }
+.chapter + .chapter { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line) }
+.chapter h2 { display: block; font-size: 34px; line-height: 1.18; text-wrap: pretty }
+.chapter h2::after { display: none }
+.chapter h2 span { color: var(--mark); margin-right: .12em }
+.chapter h3 { margin: 30px 0 15px; font: 500 26px/1.25 var(--serif) }
+.notes p, .notes ul { margin-block: 16px }
+.notes ul { padding-left: 22px }
+.notes li + li { margin-top: 12px }
+.notes a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--blue) 30%, transparent) }
+.notes a:hover { text-decoration-color: currentColor }
+.result, .notation { background: var(--wash); border-left: 3px solid var(--mark); padding: 17px 24px; margin: 24px 0 }
+.notes .notation { font-size: .95em; margin-top: 24px }
+.result h4 { color: var(--heading); font: 600 18px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; margin: 0 }
+.result h4 span { color: var(--blue); margin-right: 8px }
+.proof { margin: 16px -24px -17px; border-top: 1px solid var(--line) }
+.proof summary { padding: 13px 24px; font: 600 15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif }
+.proof summary:hover { text-decoration: underline; text-underline-offset: 4px }
+.derivation { padding: 1px 24px; background: var(--paper) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.tex { color: var(--heading) }
+.tex .katex { font-size: 1.04em; text-align: initial }
+.tex svg { stroke: none; fill: currentColor; stroke-width: 0 }
+div.tex { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 6px 0; scrollbar-width: thin; font-size: 1.04em; text-align: center }
+.tex .katex-display { margin: 0; min-width: min-content; font-size: calc(1em * var(--fit,1)) }
+span.tex { display: inline-block; max-width: 100%; vertical-align: bottom; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap }
+.snippet { background: #182b40; color: #e4effb; border-radius: 6px; margin-block: 20px }
+.snippet > div { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px; border-bottom: 1px solid #38506a; color: #bfd6ee; font: 14px Arial,sans-serif }
+.snippet button { color: #c7e3ff }
+.snippet pre { margin: 0; padding: 18px; overflow: auto; line-height: 1.45 }
+.notes code { font: 14px/1.6 ui-monospace,Consolas,monospace }
+.comment { color: #a2b8cd }
+.keyword { color: #97ccff; font-weight: bold }
+.number { color: #ffdbab }
+@media (max-width: 900px) {
+  .reader { display: block; padding-top: 24px }
+  .guide { position: static; max-height: none; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 25px }
+  .contents summary { font-size: 22px }
+  .contents a { padding-block: 9px }
+  .actions { margin-top: 8px; border: none; padding-top: 0 }
+  .course { gap: 4%; grid-template-columns: 1.5fr 1fr }
+  .course h3 { font-size: 31px }
+  .notes { font-size: 18px }
+}
+@media (max-width: 700px) {
+  .courses { padding-top: 28px }
+  .course { display: flex; flex-direction: column-reverse; padding: 0; gap: 24px }
+  .course img { max-width: 330px }
+  .lecture-head .wrap { display: block; padding-block: 23px }
+  .lecture-head h1 { font-size: clamp(27px,7.6vw,38px) }
+  .lecture-head p, .lecture-head a { font-size: 14px }
+  .lecture-head img { display: none }
+  .chapter h2 { font-size: 28px }
+  .chapter h3 { font-size: 23px }
+  .chapter + .chapter { margin-top: 32px; padding-top: 25px }
+  .result, .notation { padding: 14px 15px }
+  .result h4 { font-size: 16px }
+  .proof { margin: 14px -15px -14px }
+  .proof summary { padding: 12px 15px }
+  .derivation { padding-inline: 14px }
+  div.tex { font-size: .94em }
+  .notes code { font-size: 13px }
+}
+@media print {
+  @page { margin: 18mm 15mm }
+  :root, :root[data-theme=dark] { --paper: white; --wash: #f4f8fc; --heading: #132c43; --ink: #192635; --blue: #234b74; --quiet: #47617b; --line: #bbcddd; color-scheme: light }
+  body, .reader, .lecture-head .wrap { display: block }
+  .mast, .guide, footer, .lecture-head a, .lecture-head img, .snippet button, summary::before { display: none }
+  .wrap { width: auto }
+  .reader { padding-block: 20px }
+  .notes { font-size: 11pt }
+  .chapter h2 { font-size: 18pt }
+  h2, h3, h4, summary { break-after: avoid }
+  div.tex, .snippet { break-inside: avoid }
+  div.tex { font-size: 10pt; --fit: 1 !important }
+  .snippet, .snippet * { background: white; color: black !important }
+  .notes code { font-size: 9pt }
+  .proof:not([open]) { display: none }
+}

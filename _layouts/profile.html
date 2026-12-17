@@ -12,17 +12,25 @@
   <link rel="apple-touch-icon" href="{{ base_path }}/images/apple-touch-icon-180x180.png">
   <link rel="manifest" href="{{ base_path }}/images/manifest.json">
   <script src="{{ base_path }}/assets/js/profile.js"></script>
-  <link rel="stylesheet" href="{{ base_path }}/assets/css/profile.css?v=3">
+  <link rel="stylesheet" href="{{ base_path }}/assets/css/profile.css?v=4">
   {% unless page.url == "/" %}
   <link rel="stylesheet" href="{{ base_path }}/assets/css/sections.css">
   {% endunless %}
+  {% if page.lecture or page.url == "/teaching/" %}
+  <link rel="stylesheet" href="{{ base_path }}/assets/css/teaching.css">
+  {% endif %}
+  {% if page.lecture %}
+  <link rel="stylesheet" href="{{ base_path }}/assets/vendor/katex/katex.min.css">
+  <script defer src="{{ base_path }}/assets/vendor/katex/katex.min.js"></script>
+  <script defer src="{{ base_path }}/assets/js/lecture.js"></script>
+  {% endif %}
 </head>
 <body id="top">
   <header class="wrap mast">
     <nav aria-label="Main" id="site-nav">
       <a href="{{ base_path }}/"{% if page.url == "/" %} aria-current="page"{% endif %}>Home</a>
       {% for link in site.data.navigation.main %}
-      <a href="{{ link.url | relative_url }}"{% if page.url == link.url %} aria-current="page"{% endif %}>{{ link.title }}</a>
+      <a href="{{ link.url | relative_url }}"{% if page.url == link.url %} aria-current="page"{% elsif page.lecture and link.url == "/teaching/" %} aria-current="location"{% endif %}>{{ link.title }}</a>
       {% endfor %}
     </nav>
     <button type="button" class="theme" aria-label="Dark mode" hidden>
@@ -34,6 +42,18 @@
   </header>
   <main>
     {% assign person = site.author %}
+    {% if page.lecture %}
+    <div class="lecture-head">
+      <div class="wrap">
+        <div>
+          <a href="{{ base_path }}/teaching/">← Teaching</a>
+          <h1>{{ page.title }}</h1>
+          <p>{{ site.name }} <span>·</span> {{ person.employer }}</p>
+        </div>
+        <img src="{{ base_path }}/images/vae.svg" width="430" height="184" alt="Encoder, latent distribution and decoder">
+      </div>
+    </div>
+    {% else %}
     <div class="intro">
       <img class="campus" alt="" src="{{ base_path }}/images/huaxi-clocktower.webp" width="1902" height="827">
       {% if page.url == "/" %}
@@ -60,7 +80,10 @@
       </div>
       {% endif %}
     </div>
-    {% if page.url == "/publications/" %}
+    {% endif %}
+    {% if page.lecture or page.url == "/teaching/" %}
+    {{ content }}
+    {% elsif page.url == "/publications/" %}
     <div class="wrap library">
       <aside aria-label="Publication filters">
         <div id="filters" hidden>

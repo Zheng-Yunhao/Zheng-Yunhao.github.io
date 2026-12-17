@@ -1,12 +1,21 @@
 ---
-layout: archive
+layout: profile
 title: "Teaching"
 permalink: /teaching/
-author_profile: true
+excerpt: "Lecture notes, mathematical proofs and PyTorch examples by Yunhao Zheng."
 ---
-
-{% include base_path %}
-
-{% for post in site.teaching reversed %}
-  {% include archive-single.html %}
-{% endfor %}
+<section class="wrap courses" aria-labelledby="lectures">
+  <h2 id="lectures">Lecture Notes</h2>
+  <div class="course">
+    <div>
+      <h3><a href="/teaching/vae/">Variational Autoencoder</a></h3>
+      <p>How can we train a model to generate new images when we can’t evaluate their likelihood directly?</p>
+      <p>Starting with a collection of intraoral photographs, we work from sampling and posterior inference to the evidence lower bound, then implement a Gaussian VAE in PyTorch.</p>
+      <div class="tool-links">
+        <a class="primary" href="/teaching/vae/">Read lecture notes <span aria-hidden="true">→</span></a>
+        <a href="/teaching/vae/#section-11">PyTorch examples <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <img src="/images/vae.svg" width="430" height="184" alt="The encoder maps an input to a latent distribution. The decoder uses a sample from it to reconstruct the input.">
+  </div>
+</section>

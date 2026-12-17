@@ -1,0 +1,135 @@
+"""Run python3 _scripts/render_vae.py after editing _pages/VAE_Tutorial.md."""
+from pathlib import Path
+import re
+from html import escape
+import io
+import tokenize
+import keyword
+
+pages = Path(__file__).resolve().parents[1] / '_pages'
+source = (pages / 'VAE_Tutorial.md').read_text(encoding='utf8').strip()
+title, rest = source.split('\n', 1)
+assert title.startswith('# ')
+
+def math(tex, display=False):
+    tag = 'div' if display else 'span'
+    return f'<{tag} class="tex">{escape(tex.strip())}</{tag}>'
+
+results = set(re.findall(r'^\*\*((?:Theorem|Lemma|Corollary) \d+\.\d+)',source,re.M))
+
+def local_result(match):
+    label, number = match.groups()
+    return f'<a href="#result-{number}">{label}</a>' if label in results else label
+
+def inline(text):
+    # Shield math from Markdown punctuation, especially stars and underscores.
+    parts = re.split(r'(\$[^$]+\$)', text)
+    for i, part in enumerate(parts):
+        if i % 2:
+            parts[i] = math(part[1:-1])
+            continue
+        part = escape(part)
+        part = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'<a href="\2">\1</a>', part)
+        part = re.sub(r'`([^`]+)`', r'<code>\1</code>', part)
+        part = re.sub(r'\b(Section (\d+))\b', r'<a href="#section-\2">\1</a>', part)
+        part = re.sub(r'\b((?:Theorem|Lemma|Corollary) (\d+\.\d+))\b', local_result, part)
+        parts[i] = part
+    return re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', ''.join(parts))
+
+def highlight(code):
+    lines = code.splitlines(keepends=True)
+    starts = [0]
+    for line in lines:
+        starts.append(starts[-1] + len(line))
+    result, cursor = [], 0
+    for tok in tokenize.generate_tokens(io.StringIO(code).readline):
+        cls = {tokenize.COMMENT:'comment',tokenize.NUMBER:'number'}.get(tok.type)
+        if keyword.iskeyword(tok.string):
+            cls = 'keyword'
+        if not cls:
+            continue
+        pos = starts[tok.start[0]-1]+tok.start[1]
+        result.append(escape(code[cursor:pos]))
+        result.append(f'<span class="{cls}">{escape(tok.string)}</span>')
+        cursor = pos + len(tok.string)
+    result.append(escape(code[cursor:]))
+    return ''.join(result)
+
+def body(md):
+    blocks = []
+    for i, text in enumerate(re.split(r'(\$\$.*?\$\$|```python\n.*?\n```)', md, flags=re.S)):
+        if i % 2:
+            if text.startswith('$$'):
+                blocks.append(math(text[2:-2], True))
+            else:
+                code = highlight(text[len('```python\n'):-4])
+                blocks.append('<div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div>'
+                              f'<pre tabindex="0"><code>{code}</code></pre></div>')
+            continue
+        for block in re.split(r'\n\s*\n', text.strip()):
+            if not block: continue
+            if block.startswith('### '):
+                blocks.append('<h3>'+inline(block[4:])+'</h3>')
+            elif block.startswith('- '):
+                blocks.append('<ul>'+''.join('<li>'+inline(line[2:])+'</li>' for line in block.splitlines())+'</ul>')
+            else:
+                cls = ' class="notation"' if block.startswith('**Notation.') else ''
+                blocks.append(f'<p{cls}>'+inline(block)+'</p>')
+    return '\n'.join(blocks)
+
+def chapter(md):
+    segments = re.split(r'^\*\*((?:Theorem|Lemma|Corollary) (\d+\.\d+)) \((.+?)\)\.\*\* ', md, flags=re.M)
+    output = [body(segments[0])]
+    for label, number, name, text in zip(*[iter(segments[1:])]*4):
+        statement, proof = text.split('*Proof.*',1)
+        proof, after = proof.split(r'$\square$',1)
+        derivation = body(proof + r'$\square$')
+        output.append(f'''<section class="result" id="result-{number}">
+<h4><span>{escape(label)}</span> {escape(name)}</h4>
+{body(statement)}
+<details class="proof" id="proof-{number}">
+<summary>Proof <span class="sr">of {escape(label)}</span></summary>
+<div class="derivation">{derivation}</div>
+</details>
+</section>
+{body(after)}''')
+    return '\n'.join(output)
+
+toc, sections = [], []
+chapters = re.split(r'^## (\d+)\. (.+)\n',rest,flags=re.M)
+assert not chapters[0].strip()
+for number, name, md in zip(*[iter(chapters[1:])]*3):
+    anchor = 'section-'+number
+    toc.append(f'<a href="#{anchor}"><span>{int(number):02}</span>{escape(name)}</a>')
+    sections.append(f'<section class="chapter" id="{anchor}"><h2><span>{number}.</span> {escape(name)}</h2>\n{chapter(md)}</section>')
+
+markup = '''---
+layout: profile
+title: "Variational Autoencoder"
+permalink: /teaching/vae/
+lecture: true
+excerpt: "From probability distributions to the Gaussian VAE, with proofs and PyTorch examples."
+---
+{% raw %}
+<!-- Generated from VAE_Tutorial.md by _scripts/render_vae.py -->
+<div class="wrap reader">
+  <aside class="guide" aria-label="Lecture navigation">
+    <details class="contents" open>
+      <summary>Contents</summary>
+      <div>'''+'\n'.join(toc)+'''</div>
+    </details>
+    <div class="actions" hidden>
+      <button type="button" id="proofs">Expand all proofs</button>
+      <button type="button" id="print">Print</button>
+    </div>
+  </aside>
+  <article class="notes">
+'''+ '\n'.join(sections) + '''
+  </article>
+</div>
+{% endraw %}
+'''
+assert markup.count('class="proof"') == source.count('*Proof.*') == source.count(r'$\square$')
+assert markup.count('class="tex"') == (source.count('$')-source.count('$$'))//2
+assert markup.count('<pre ') == source.count('```python')
+(pages / 'vae.html').write_text(markup, encoding='utf8')
