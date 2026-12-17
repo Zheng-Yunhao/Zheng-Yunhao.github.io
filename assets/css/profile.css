@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  src: url('../fonts/ma-shan-zheng/name.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+90D1, U+8018, U+660A;
+}
 :root {
   color-scheme: light;
   --paper: #fff;
@@ -5,6 +12,7 @@
   --heading: #192f49;
   --ink: #34475c;
   --quiet: #536b84;
+  --name: #405d7c;
   --blue: #265d93;
   --line: #dce5ee;
   --mark: #4879aa;
@@ -17,6 +25,7 @@
   --heading: #edf5ff;
   --ink: #cad7e5;
   --quiet: #a7bed5;
+  --name: #c0d5eb;
   --blue: #92c4f5;
   --line: #30465b;
   --mark: #85b6e5;
@@ -34,9 +43,7 @@ a:hover { text-decoration: underline }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px }
 .wrap { width: min(86%, 1120px); margin-inline: auto }
 .mast, nav, .identity, .contact, .contact a, footer { display: flex; align-items: center }
-.mast { height: 74px }
-.signature { display: flex; margin-right: auto; color: var(--heading) }
-.signature:hover { color: var(--blue) }
+.mast { height: 66px; justify-content: space-between }
 nav { gap: 38px; height: 100%; font-weight: 500; font-size: 15px }
 nav a { position: relative; color: var(--ink) }
 nav a:hover, nav [aria-current] { color: var(--blue); text-decoration: none }
@@ -58,7 +65,7 @@ nav [aria-current]::after, nav a:hover::after { transform: scaleX(1) }
   cursor: pointer;
 }
 .theme:hover { color: var(--blue) }
-svg:not(.signature svg) {
+svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -104,12 +111,12 @@ h1, h2, h3, strong { color: var(--heading) }
 h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.14 }
 h1 { font-size: clamp(46px, 4.1vw, 62px); letter-spacing: -.04em }
 h1 span {
-  font: 400 .44em/1.25 'Songti SC', SimSun, serif;
-  margin-left: .32em;
-  letter-spacing: .09em;
-  color: var(--quiet);
+  font: 400 .56em/1.2 'Ma Shan Zheng', 'Kaiti SC', KaiTi, serif;
+  margin-left: .22em;
+  letter-spacing: .07em;
+  color: var(--name);
   white-space: nowrap;
-  vertical-align: .12em;
+  vertical-align: .1em;
 }
 .role { font-size: 19px; line-height: 1.45; margin-top: 10px; color: var(--ink) }
 .place { color: var(--quiet); font-size: 15px; margin-top: 4px }
@@ -195,7 +202,6 @@ footer a { color: inherit }
 @media (max-width: 790px) {
   .wrap { width: min(89%, 640px) }
   .mast { height: 64px }
-  .signature svg { width: 40px }
   nav { gap: 23px; font-size: 14px }
   .theme { margin-left: 13px }
   .identity { flex-direction: column; text-align: center; gap: 15px; padding: 28px 0 24px }
@@ -209,16 +215,15 @@ footer a { color: inherit }
   ol { font-size: 16px }
 }
 @media (max-width: 540px) {
-  .signature svg { width: 34px }
   .mast { height: 57px }
-  nav { gap: 16px; font-size: 13px }
+  nav { gap: 22px; font-size: 14px }
   .theme { margin-left: 7px }
   .theme svg { width: 18px }
   .identity { gap: 13px; padding-top: 26px }
   .portrait { width: 112px; border-width: 4px }
   .campus { width: 114%; right: -14%; height: min(49vw, 215px); object-position: center top; mask-image: linear-gradient(black 30%, transparent 94%) }
   h1 { font-size: clamp(31px, 8.7vw, 41px) }
-  h1 span { margin-left: .15em; font-size: .5em }
+  h1 span { margin-left: .1em; font-size: .62em }
   .role { font-size: clamp(13px, 3.8vw, 16px); margin-top: 6px }
   .place { font-size: 13px }
   .contact { gap: 22px; margin-top: 12px }
@@ -233,6 +238,6 @@ footer a { color: inherit }
   footer span { width: 100% }
 }
 @media (max-width: 355px) {
-  nav { gap: 12px }
+  nav { gap: 16px }
   .theme { margin-left: 2px }
 }
