@@ -70,6 +70,8 @@ This proves the claim. $\square$
 
 The construction also works when $F$ has jumps. A jump of size $a$ assigns an interval of length $a$ to a single outcome. We never assumed that $P_0$ has a density.
 
+<!-- figure: inverse-sampling | From a uniform draw to three outcomes | Each dot marks the midpoint of one of 20 equal intervals. All points in the middle band map to B. Widening the band increases the probability of B by exactly the width added. -->
+
 ### A Gaussian latent variable
 
 **Corollary 2.2 (Gaussian source).** For any integer $d\ge1$, there exists a measurable map $G^*:\mathbb R^d\to\mathcal X$ such that
@@ -242,6 +244,8 @@ $$
 
 This is a mixture of Gaussian densities. It is positive everywhere, and its integral over $x$ is one. Indeed, integrating first over $x$ gives $\int 1\cdot p(z)\,\mathrm dz=1$.
 
+<!-- figure: decoder-noise | How noise gives a curve width | A one-dimensional latent variable traces the curve (z, sin 2z). As the noise scale changes, each dot keeps its latent draw and noise vector. At zero, every dot lies on the curve. Any positive scale gives a density over the entire plane. -->
+
 **Why is training harder than sampling?** To generate a face image, we draw one $z$ and one $\eta$. For an observed face image $x$, we do not know which $z$ generated it. Every possible $z$ contributes to its density, with a weight determined by the prior.
 
 Our objective is now
@@ -306,6 +310,8 @@ $$
 $$
 
 Equality requires the ratio inside the logarithm to be one almost surely. $\square$
+
+<!-- figure: log-bias | Why the log estimate is biased | Suppose a likelihood estimate is equally likely to be 0.1 or 0.9. Averaging first puts us on the curve at 0.5. Taking logs first puts us halfway along the chord. The vertical gap measures how far the expected log estimate falls below the log of the mean. -->
 
 How large is the bias? Expand the logarithm of the sample average about $p_\theta(x)$. The linear term has expectation zero by unbiasedness. Keeping the quadratic term gives
 
@@ -604,6 +610,8 @@ $$
 
 Evaluating this weight requires the normalized posterior density. The ability to sample from the posterior alone does not supply this density.
 
+<!-- figure: importance-weights | When one draw carries most of the weight | The posterior is standard normal. The proposal has unit variance and a movable mean. Each bar shows one draw’s share of the total weight. Move the mean to zero and all 32 shares become equal. -->
+
 ## 8. The Evidence Lower Bound
 
 For any encoder distribution satisfying the support condition in Theorem 7.1,
@@ -662,6 +670,8 @@ $$
 Equality requires the two densities to agree almost everywhere on their common support. $\square$
 
 We now have a use for the log bias. With $\theta$ fixed, **making the bound tighter trains the encoder to approximate the posterior**. We can evaluate the integrand of the ELBO without ever computing $p_\theta(x)$.
+
+<!-- figure: elbo-gap | Closing the ELBO gap | For one observation, fix the log evidence at −2 and the posterior at the standard normal. Adjust the Gaussian encoder. Matching the means alone leaves a gap if the spreads differ. -->
 
 ### How does the same objective train both networks?
 
@@ -969,6 +979,8 @@ $$
 
 This is the distribution function of $\mathcal N(\mu_{\phi,j}(x),\sigma_{\phi,j}^2(x))$. Conditional on $x$, each coordinate uses its own independent $\epsilon_j$. Their joint law is the stated diagonal Gaussian. $\square$
 
+<!-- figure: fixed-noise | One draw, two ways to move it | The dashed line connects zero to the mean. Follow the highlighted draw as you move the sliders. Increasing the mean shifts every point equally. Increasing the standard deviation pushes points away from the mean, with the largest changes at the extremes. -->
+
 **Lemma 10.2 (KL to the standard normal).** For this encoder and the standard normal prior,
 
 $$
@@ -1130,6 +1142,8 @@ def generate(decoder, n, d, sigma_x):
 ```
 
 Displaying `mean_x` is common. It shows a conditional mean. The last line also draws the observation noise, as required for an exact sample from our Gaussian model. Neither operation needs an input face image or the encoder.
+
+<!-- figure: latent-faces | A walk through latent space | Drag the point or use the sliders to explore the decoder mean. This hand-drawn example assigns expression and head tilt to separate coordinates. A trained decoder can mix these features. Observation noise is omitted. -->
 
 ## 12. What Did We Estimate?
 

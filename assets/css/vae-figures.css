@@ -1,0 +1,57 @@
+.illustration {
+  --curve: #2469ad;
+  --accent: #147475;
+  --axis: #8299ad;
+  margin: 32px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--mark);
+  scroll-margin-top: 30px;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme=dark] .illustration { --curve: #87c3ff; --accent: #77dad0; --axis: #637f98 }
+.fig-head, .fig-inputs, .fig-data { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap }
+.fig-head { margin-bottom: 12px; gap: 6px 14px; justify-content: space-between }
+.fig-head strong { color: var(--heading); font-size: 17px; flex: 1 1 190px; text-wrap: balance }
+.fig-head button, .fig-inputs button {
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.fig-head button { min-width: 84px }
+.fig-head button:hover, .fig-inputs button:hover { background: var(--wash); text-decoration: none }
+.plot { background: var(--wash); border-radius: 6px; overflow: hidden }
+.plot svg { width: 100%; height: auto; display: block; fill: none; stroke: none; stroke-width: 1 }
+.plot text { fill: var(--quiet); font-size: 13px }
+.plot text.em { font-size: 14px; font-weight: 600; fill: var(--heading) }
+.fig-data { background: var(--wash); justify-content: space-evenly; padding: 6px 12px 14px; gap: 5px 15px; color: var(--quiet) }
+.fig-data b { color: var(--heading); font-weight: 600 }
+.fig-inputs { padding: 15px 0 0 }
+.fig-inputs label { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; flex: 1 1 208px; min-width: 0 }
+.fig-inputs output { color: var(--blue); font-weight: 600 }
+.fig-inputs input { grid-column: 1 / -1; width: 100%; min-width: 0; cursor: pointer; margin: 0; accent-color: var(--blue); height: 30px }
+.illustration figcaption { margin-top: 12px; font: 17px/1.55 var(--serif); color: var(--quiet) }
+#latent-faces .plot { position: relative }
+.illustration [data-pad] {
+  position: absolute;
+  top: 24px;
+  left: 25%;
+  transform: translateX(-50%);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+@media (max-width: 540px) {
+  .fig-head strong { flex-basis: 150px; font-size: 16px }
+  .illustration figcaption { font-size: 16px }
+  .fig-inputs button { flex: 1 0 100% }
+}
+@media print {
+  .illustration { break-inside: avoid; margin-block: 14pt; font-size: 9pt }
+  .illustration button, .fig-inputs input { display: none }
+  .illustration figcaption { font-size: 10pt }
+  .illustration .plot svg { max-height: 225px }
+}

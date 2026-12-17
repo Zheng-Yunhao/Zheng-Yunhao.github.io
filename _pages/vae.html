@@ -65,6 +65,7 @@ excerpt: "From probability distributions to the Gaussian VAE, with proofs and Py
 </details>
 </section>
 <p>The construction also works when <span class="tex">F</span> has jumps. A jump of size <span class="tex">a</span> assigns an interval of length <span class="tex">a</span> to a single outcome. We never assumed that <span class="tex">P_0</span> has a density.</p>
+<figure class="illustration" id="inverse-sampling" aria-labelledby="inverse-sampling-title" hidden><div class="fig-head"><strong id="inverse-sampling-title">From a uniform draw to three outcomes</strong></div><div class="plot"></div><figcaption>Each dot marks the midpoint of one of 20 equal intervals. All points in the middle band map to B. Widening the band increases the probability of B by exactly the width added.</figcaption></figure>
 <h3>A Gaussian latent variable</h3>
 <section class="result" id="result-2.2">
 <h4><span>Corollary 2.2</span> Gaussian source</h4>
@@ -164,6 +165,7 @@ p_\theta(x)
 &amp;=\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)].
 \end{aligned}</div>
 <p>This is a mixture of Gaussian densities. It is positive everywhere, and its integral over <span class="tex">x</span> is one. Indeed, integrating first over <span class="tex">x</span> gives <span class="tex">\int 1\cdot p(z)\,\mathrm dz=1</span>.</p>
+<figure class="illustration" id="decoder-noise" aria-labelledby="decoder-noise-title" hidden><div class="fig-head"><strong id="decoder-noise-title">How noise gives a curve width</strong></div><div class="plot"></div><figcaption>A one-dimensional latent variable traces the curve (z, sin 2z). As the noise scale changes, each dot keeps its latent draw and noise vector. At zero, every dot lies on the curve. Any positive scale gives a density over the entire plane.</figcaption></figure>
 <p><strong>Why is training harder than sampling?</strong> To generate a face image, we draw one <span class="tex">z</span> and one <span class="tex">\eta</span>. For an observed face image <span class="tex">x</span>, we do not know which <span class="tex">z</span> generated it. Every possible <span class="tex">z</span> contributes to its density, with a weight determined by the prior.</p>
 <p>Our objective is now</p>
 <div class="tex">\max_\theta\frac1N\sum_{i=1}^N
@@ -204,6 +206,7 @@ p_\theta(x)
 <p>Equality requires the ratio inside the logarithm to be one almost surely. <span class="tex">\square</span></p></div>
 </details>
 </section>
+<figure class="illustration" id="log-bias" aria-labelledby="log-bias-title" hidden><div class="fig-head"><strong id="log-bias-title">Why the log estimate is biased</strong></div><div class="plot"></div><figcaption>Suppose a likelihood estimate is equally likely to be 0.1 or 0.9. Averaging first puts us on the curve at 0.5. Taking logs first puts us halfway along the chord. The vertical gap measures how far the expected log estimate falls below the log of the mean.</figcaption></figure>
 <p>How large is the bias? Expand the logarithm of the sample average about <span class="tex">p_\theta(x)</span>. The linear term has expectation zero by unbiasedness. Keeping the quadratic term gives</p>
 <div class="tex">\begin{aligned}
 &amp;\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)\right]\\
@@ -392,7 +395,8 @@ p_\theta(x)
 </section>
 <p>Choosing <span class="tex">q_\phi(z\mid x)=p(z)</span> recovers <a href="#result-5.2">Theorem 5.2</a>. Choosing <span class="tex">q_\phi(z\mid x)=p_\theta(z\mid x)</span> would give the same weight on every draw,</p>
 <div class="tex">\frac{p_\theta(x,Z)}{p_\theta(Z\mid x)}=p_\theta(x).</div>
-<p>Evaluating this weight requires the normalized posterior density. The ability to sample from the posterior alone does not supply this density.</p></section>
+<p>Evaluating this weight requires the normalized posterior density. The ability to sample from the posterior alone does not supply this density.</p>
+<figure class="illustration" id="importance-weights" aria-labelledby="importance-weights-title" hidden><div class="fig-head"><strong id="importance-weights-title">When one draw carries most of the weight</strong></div><div class="plot"></div><figcaption>The posterior is standard normal. The proposal has unit variance and a movable mean. Each bar shows one draw’s share of the total weight. Move the mean to zero and all 32 shares become equal.</figcaption></figure></section>
 <section class="chapter" id="section-8"><h2><span>8.</span> The Evidence Lower Bound</h2>
 <p>For any encoder distribution satisfying the support condition in <a href="#result-7.1">Theorem 7.1</a>,</p>
 <div class="tex">\log p_\theta(x)
@@ -432,6 +436,7 @@ p_\theta(x)
 </details>
 </section>
 <p>We now have a use for the log bias. With <span class="tex">\theta</span> fixed, <strong>making the bound tighter trains the encoder to approximate the posterior</strong>. We can evaluate the integrand of the ELBO without ever computing <span class="tex">p_\theta(x)</span>.</p>
+<figure class="illustration" id="elbo-gap" aria-labelledby="elbo-gap-title" hidden><div class="fig-head"><strong id="elbo-gap-title">Closing the ELBO gap</strong></div><div class="plot"></div><figcaption>For one observation, fix the log evidence at −2 and the posterior at the standard normal. Adjust the Gaussian encoder. Matching the means alone leaves a gap if the spreads differ.</figcaption></figure>
 <h3>How does the same objective train both networks?</h3>
 <p>We have seen two expressions for the ELBO. A third follows by factoring the joint density into the prior and the conditional density.</p>
 <section class="result" id="result-8.2">
@@ -634,7 +639,7 @@ D_{\mathrm{KL}}(q_\phi(z\mid x_i)\|p_\theta(z\mid x_i)).</div>
 <p>This is the distribution function of <span class="tex">\mathcal N(\mu_{\phi,j}(x),\sigma_{\phi,j}^2(x))</span>. Conditional on <span class="tex">x</span>, each coordinate uses its own independent <span class="tex">\epsilon_j</span>. Their joint law is the stated diagonal Gaussian. <span class="tex">\square</span></p></div>
 </details>
 </section>
-
+<figure class="illustration" id="fixed-noise" aria-labelledby="fixed-noise-title" hidden><div class="fig-head"><strong id="fixed-noise-title">One draw, two ways to move it</strong></div><div class="plot"></div><figcaption>The dashed line connects zero to the mean. Follow the highlighted draw as you move the sliders. Increasing the mean shifts every point equally. Increasing the standard deviation pushes points away from the mean, with the largest changes at the extremes.</figcaption></figure>
 <section class="result" id="result-10.2">
 <h4><span>Lemma 10.2</span> KL to the standard normal</h4>
 <p>For this encoder and the standard normal prior,</p>
@@ -732,7 +737,8 @@ optimizer.step()</code></pre></div>
     z = torch.randn(n, d, device=ref.device, dtype=ref.dtype)
     mean_x = decoder(z)
     <span class="keyword">return</span> mean_x + sigma_x * torch.randn_like(mean_x)</code></pre></div>
-<p>Displaying <code>mean_x</code> is common. It shows a conditional mean. The last line also draws the observation noise, as required for an exact sample from our Gaussian model. Neither operation needs an input face image or the encoder.</p></section>
+<p>Displaying <code>mean_x</code> is common. It shows a conditional mean. The last line also draws the observation noise, as required for an exact sample from our Gaussian model. Neither operation needs an input face image or the encoder.</p>
+<figure class="illustration" id="latent-faces" aria-labelledby="latent-faces-title" hidden><div class="fig-head"><strong id="latent-faces-title">A walk through latent space</strong></div><div class="plot"></div><figcaption>Drag the point or use the sliders to explore the decoder mean. This hand-drawn example assigns expression and head tilt to separate coordinates. A trained decoder can mix these features. Observation noise is omitted.</figcaption></figure></section>
 <section class="chapter" id="section-12"><h2><span>12.</span> What Did We Estimate?</h2>
 <p>Return to one observed face image <span class="tex">x</span>. At the beginning, we wanted to evaluate <span class="tex">\log p_\theta(x)</span>. By the end, one draw from the encoder was enough for a stochastic update. What changed?</p>
 <p>Draw <span class="tex">Z_1,\ldots,Z_K</span> independently from <span class="tex">q_\phi(z\mid x)</span>. Compare three operations on the same samples.</p>

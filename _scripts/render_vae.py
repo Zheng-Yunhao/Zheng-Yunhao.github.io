@@ -93,7 +93,13 @@ def body(md):
             continue
         for block in re.split(r'\n\s*\n', text.strip()):
             if not block: continue
-            if block.startswith('### '):
+            if block.startswith('<!-- figure: '):
+                key, title, caption = block.removeprefix('<!-- figure: ').removesuffix(' -->').split(' | ')
+                assert re.fullmatch('[a-z-]+', key)
+                blocks.append(f'<figure class="illustration" id="{key}" aria-labelledby="{key}-title" hidden>'
+                              f'<div class="fig-head"><strong id="{key}-title">{escape(title)}</strong></div>'
+                              f'<div class="plot"></div><figcaption>{escape(caption)}</figcaption></figure>')
+            elif block.startswith('### '):
                 blocks.append('<h3>'+inline(block[4:])+'</h3>')
             elif block.startswith('- '):
                 blocks.append('<ul>'+''.join('<li>'+inline(line[2:])+'</li>' for line in block.splitlines())+'</ul>')
