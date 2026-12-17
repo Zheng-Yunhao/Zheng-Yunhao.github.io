@@ -109,3 +109,61 @@ div.tex { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 6px 0;
   .notes code { font-size: 9pt }
   .proof:not([open]) { display: none }
 }
+/* Ruled pseudocode, with a separate counter for each algorithm. */
+.algorithm {
+  border-block: 2px solid var(--heading);
+  margin: 28px 0 22px;
+  font-size: .95em;
+  line-height: 1.55;
+  scroll-margin-top: 28px;
+}
+.algorithm figcaption {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--heading);
+  font-size: 1.12em;
+  line-height: 1.35;
+  color: var(--heading);
+}
+.algorithm figcaption strong { margin-right: .5em; white-space: nowrap }
+.notes .algorithm p { padding-inline: 12px; margin: 6px 0 }
+.algorithm p strong { color: var(--blue); margin-right: .35em }
+.algorithm ol {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding: 10px 10px 10px 0;
+  counter-reset: step;
+  font: inherit;
+}
+.algorithm li { position: relative; padding: 3px 0 3px 3em; counter-increment: step }
+.algorithm li::before {
+  content: counter(step);
+  position: absolute;
+  top: .45em;
+  left: 0;
+  width: 2.5em;
+  color: var(--quiet);
+  text-align: right;
+  font: .77em/1.6 ui-monospace, monospace;
+}
+.algorithm li.nested { padding-left: 4.35em }
+.algorithm li.nested::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 3.28em;
+  border-left: 1px solid var(--mark);
+}
+.notes .algorithm li + li { margin-top: 0 }
+.algorithm div.tex { margin: 6px 0; font-size: .94em }
+@media (max-width: 700px) {
+  .algorithm { font-size: 16px }
+  .algorithm li { padding-left: 2em }
+  .algorithm li::before { width: 1.8em }
+  .algorithm li.nested { padding-left: 2.9em }
+  .algorithm li.nested::after { left: 2.2em }
+  .algorithm ol { padding-right: 0 }
+  .notes .algorithm p, .algorithm figcaption { padding-inline: 4px }
+}
+@media print {
+  .algorithm { break-inside: avoid; font-size: 10pt }
+  .algorithm figcaption { break-after: avoid }
+}

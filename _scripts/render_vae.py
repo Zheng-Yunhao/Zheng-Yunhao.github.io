@@ -55,12 +55,37 @@ def highlight(code):
     result.append(escape(code[cursor:]))
     return ''.join(result)
 
+def algorithm(text):
+    """Render a numbered algorithm, with indented steps and display continuations."""
+    title, inputs, outputs, *steps = text.splitlines()
+    number, caption = title.split('. ', 1)
+    assert number.isdigit() and inputs.startswith('Input: ') and outputs.startswith('Output: ')
+    rows = []
+    for line in steps:
+        step = line.lstrip()
+        depth = len(line) - len(step)
+        assert depth in (0, 2)
+        if step.startswith('$$'):
+            assert step.endswith('$$') and rows
+            rows[-1] += math(step[2:-2], True)
+        else:
+            cls = ' class="nested"' if depth else ''
+            rows.append(f'<li{cls}>'+inline(step))
+    return (f'<figure class="algorithm" id="algorithm-{number}">'
+            f'<figcaption><strong>Algorithm {number}</strong> {escape(caption)}</figcaption>'
+            f'<p><strong>Input</strong> {inline(inputs[7:])}</p>'
+            f'<p><strong>Output</strong> {inline(outputs[8:])}</p>'
+            '<ol>'+''.join(row+'</li>' for row in rows)+'</ol></figure>')
+
+
 def body(md):
     blocks = []
-    for i, text in enumerate(re.split(r'(\$\$.*?\$\$|```python\n.*?\n```)', md, flags=re.S)):
+    for i, text in enumerate(re.split(r'(\$\$.*?\$\$|```(?:python|algorithm)\n.*?\n```)', md, flags=re.S)):
         if i % 2:
             if text.startswith('$$'):
                 blocks.append(math(text[2:-2], True))
+            elif text.startswith('```algorithm'):
+                blocks.append(algorithm(text[len('```algorithm\n'):-4]))
             else:
                 code = highlight(text[len('```python\n'):-4])
                 blocks.append('<div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div>'
@@ -131,5 +156,6 @@ excerpt: "From probability distributions to the Gaussian VAE, with proofs and Py
 '''
 assert markup.count('class="proof"') == source.count('*Proof.*') == source.count(r'$\square$')
 assert markup.count('class="tex"') == (source.count('$')-source.count('$$'))//2
+assert markup.count('class="algorithm"') == source.count('```algorithm')
 assert markup.count('<pre ') == source.count('```python')
 (pages / 'vae.html').write_text(markup, encoding='utf8')
