@@ -1,12 +1,9 @@
 ---
-layout: archive
+layout: profile
 title: "Publications"
 permalink: /publications/
-author_profile: true
+excerpt: "Selected publications and research articles by Yunhao Zheng."
 ---
-These works provide an overview of my research. 
-
-( # indicates the co-first authors, * indicates the corresponding authors.)
 
 <!-- pubs-managed:start -->
 <link rel="stylesheet" href="https://pubs.yunhaozheng.top/static/core/public-request-modal.3e4491664c2b.css">

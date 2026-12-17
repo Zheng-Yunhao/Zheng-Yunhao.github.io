@@ -12,14 +12,17 @@
   <link rel="apple-touch-icon" href="{{ base_path }}/images/apple-touch-icon-180x180.png">
   <link rel="manifest" href="{{ base_path }}/images/manifest.json">
   <script src="{{ base_path }}/assets/js/profile.js"></script>
-  <link rel="stylesheet" href="{{ base_path }}/assets/css/profile.css?v=2">
+  <link rel="stylesheet" href="{{ base_path }}/assets/css/profile.css?v=3">
+  {% unless page.url == "/" %}
+  <link rel="stylesheet" href="{{ base_path }}/assets/css/sections.css">
+  {% endunless %}
 </head>
 <body id="top">
   <header class="wrap mast">
     <nav aria-label="Main" id="site-nav">
-      <a href="{{ base_path }}/" aria-current="page">Home</a>
+      <a href="{{ base_path }}/"{% if page.url == "/" %} aria-current="page"{% endif %}>Home</a>
       {% for link in site.data.navigation.main %}
-      <a href="{{ link.url | relative_url }}">{{ link.title }}</a>
+      <a href="{{ link.url | relative_url }}"{% if page.url == link.url %} aria-current="page"{% endif %}>{{ link.title }}</a>
       {% endfor %}
     </nav>
     <button type="button" class="theme" aria-label="Dark mode" hidden>
@@ -33,6 +36,7 @@
     {% assign person = site.author %}
     <div class="intro">
       <img class="campus" alt="" src="{{ base_path }}/images/huaxi-clocktower.webp" width="1902" height="827">
+      {% if page.url == "/" %}
       <div class="wrap identity" itemscope itemtype="https://schema.org/Person">
         <img class="portrait" itemprop="image" src="{{ base_path }}/images/{{ person.avatar }}" alt="{{ person.name }}" width="180" height="180" fetchpriority="high">
         <div class="details">
@@ -49,8 +53,36 @@
           </div>
         </div>
       </div>
+      {% else %}
+      <div class="wrap page-heading">
+        <h1>{{ page.title }}</h1>
+        <p><a href="{{ base_path }}/">{{ site.name }}</a> · {{ person.employer }}</p>
+      </div>
+      {% endif %}
     </div>
+    {% if page.url == "/publications/" %}
+    <div class="wrap library">
+      <aside aria-label="Publication filters">
+        <div id="filters" hidden>
+          <label class="search">
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" placeholder="Search papers" aria-label="Search papers by title, author, journal or DOI">
+          </label>
+          <div class="choices" role="group" aria-label="Filter papers"></div>
+        </div>
+        <p class="legend"><b>#</b> Co-first author<br><b>*</b> Corresponding author</p>
+      </aside>
+      <div>
+        <p id="result" role="status"></p>
+        <div class="records">{{ content }}</div>
+      </div>
+    </div>
+    <script src="{{ base_path }}/assets/js/papers.js"></script>
+    {% elsif page.url == "/toolkit/" %}
+    <div class="wrap tools">{{ content }}</div>
+    {% else %}
     <div class="wrap columns">{{ content }}</div>
+    {% endif %}
   </main>
   <footer class="wrap">
     <span>© {{ site.time | date: '%Y' }} {{ site.name }}</span>
