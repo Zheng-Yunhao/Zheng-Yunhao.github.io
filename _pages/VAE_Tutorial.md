@@ -26,7 +26,7 @@ $$
 
 2. **Efficient sampling.** Once we have learned $\theta$, we want to generate new images by drawing $X_{\mathrm{new}}\sim P_\theta$.
 
-Suppose we have a collection of intraoral photographs. Generating a new photograph and evaluating the density of a particular photograph are two different tasks. A model may make one of them easy while the other remains difficult.
+Suppose we have a dataset of human faces. Can our model generate a new face? Given a particular image from the dataset, can it evaluate the probability density at that image? A model may make the first task easy while the second remains difficult.
 
 We will start with sampling. By Section 4, we will have a model that can generate a new image given $\theta$. The main difficulty is learning $\theta$ from the images we have. We will see how this difficulty leads us to a variational autoencoder (VAE).
 
@@ -242,7 +242,7 @@ $$
 
 This is a mixture of Gaussian densities. It is positive everywhere, and its integral over $x$ is one. Indeed, integrating first over $x$ gives $\int 1\cdot p(z)\,\mathrm dz=1$.
 
-**Why is training harder than sampling?** To generate a photograph, we draw one $z$ and one $\eta$. For an observed photograph $x$, we do not know which $z$ generated it. Every possible $z$ contributes to its density, with a weight determined by the prior.
+**Why is training harder than sampling?** To generate a face image, we draw one $z$ and one $\eta$. For an observed face image $x$, we do not know which $z$ generated it. Every possible $z$ contributes to its density, with a weight determined by the prior.
 
 Our objective is now
 
@@ -375,7 +375,7 @@ $$
 
 The last integral is precisely the definition of the Pearson $\chi^2$ divergence from the posterior to the prior. $\square$
 
-A prior draw may generate a realistic photograph and still give a very small likelihood for **this particular photograph**. If most of the posterior mass lies in a region rarely visited by the prior, a few draws from that region account for most of the integral.
+A prior draw may produce a realistic smiling face while assigning a very low density to **the particular face in the observed image**, which might show a different expression or head pose. If most of the posterior mass lies in a region rarely visited by the prior, a few draws from that region account for most of the integral.
 
 The formula tells us what matters. Doubling $K$ halves the relative variance. How large $K$ needs to be depends on **the mismatch between the prior and the posterior**.
 
@@ -748,9 +748,9 @@ $$
 
 The first equality follows from independence. The first squared term in the claim is fixed, and the second is nonnegative. Its minimum is zero exactly when $G_\theta(Z)=\mathbb E[X]$ almost surely. $\square$
 
-For our Gaussian decoder, maximizing $\log p_\theta(x\mid z)$ is equivalent to minimizing the squared error for that pair. When $K=1$, naive prior sampling pairs each photograph with an unrelated $z$. Over repeated draws, every $z$ faces the same distribution of target photographs. The best prediction under squared error is the average photograph.
+For our Gaussian decoder, maximizing $\log p_\theta(x\mid z)$ is equivalent to minimizing the squared error for that pair. When $K=1$, naive prior sampling pairs each face image with an unrelated $z$. Over repeated draws, every $z$ faces the same distribution of target face images. Under squared error, the best prediction is the pixelwise mean face under the data distribution.
 
-This argument concerns $\mathbb E_{X\sim P_0}\mathbb E_{Z\sim p(z)}[\log p_\theta(X\mid Z)]$. In maximum likelihood, the expectation over $Z$ is inside the logarithm. Lemma 8.3 does not imply that maximum likelihood favors the average photograph.
+This argument concerns $\mathbb E_{X\sim P_0}\mathbb E_{Z\sim p(z)}[\log p_\theta(X\mid Z)]$. In maximum likelihood, the expectation over $Z$ is inside the logarithm. Lemma 8.3 does not imply that maximum likelihood favors the average face.
 
 This explains why the encoder matters. Once $Z$ is drawn conditionally on $X$, different values of $z$ can be associated with different images. The independence step in the proof no longer applies in general.
 
@@ -1061,7 +1061,7 @@ Indeed, the sampled coordinate changes at rate one with respect to the mean and 
 
 ## 11. Training and Sampling
 
-For a minibatch of $B$ images, we average the losses over images. **We sum the squared errors over pixels and the KL terms over latent coordinates.** Algorithm 1 and the PyTorch code below use one independent latent draw per image. The encoder returns two tensors of shape $(B,d)$, and the decoder returns a tensor with the same shape as the input images.
+For a minibatch of $B$ images, we average the losses over images. **We sum the squared errors over pixels and the KL terms over latent coordinates.** Algorithm 1 and the PyTorch code below use one independent latent draw per image for reconstruction and evaluate the KL divergence to the prior exactly. The encoder returns two tensors of shape $(B,d)$, and the decoder returns a tensor with the same shape as the input images.
 
 ```algorithm
 1. One minibatch update for a Gaussian VAE
@@ -1072,8 +1072,7 @@ Output: Updated parameters $\theta$ and $\phi$.
   Draw $\epsilon_i\sim\mathcal N(0,I_d)$ independently.
   $z_i\gets\mu_\phi(x_i)+\exp\!\left(\tfrac12\log\sigma_\phi^2(x_i)\right)\odot\epsilon_i$
   $\text{loss}_i\gets\dfrac{\|x_i-G_\theta(z_i)\|^2}{2\sigma_x^2}$
-  Add the exact KL divergence to the prior.
-  $$\begin{aligned}&\text{loss}_i\gets\text{loss}_i\\&\quad+\frac12\sum_{j=1}^d\left[\begin{aligned}&\mu_{\phi,j}(x_i)^2+\sigma_{\phi,j}^2(x_i)\\&-1-\log\sigma_{\phi,j}^2(x_i)\end{aligned}\right]\end{aligned}$$
+  $\text{loss}_i\gets\text{loss}_i+\frac12\sum_{j=1}^d\bigl[\mu_{\phi,j}(x_i)^2+\sigma_{\phi,j}^2(x_i)-1-\log\sigma_{\phi,j}^2(x_i)\bigr]$
 **end for**
 Backpropagate through the samples to compute $\nabla_{\theta,\phi}\!\left(\frac1B\sum_{i=1}^B\text{loss}_i\right)$.
 Take one optimizer step on both networks using these gradients.
@@ -1130,11 +1129,11 @@ def generate(decoder, n, d, sigma_x):
     return mean_x + sigma_x * torch.randn_like(mean_x)
 ```
 
-Displaying `mean_x` is common. It shows a conditional mean. The last line also draws the observation noise, as required for an exact sample from our Gaussian model. Neither operation needs an input photograph or the encoder.
+Displaying `mean_x` is common. It shows a conditional mean. The last line also draws the observation noise, as required for an exact sample from our Gaussian model. Neither operation needs an input face image or the encoder.
 
 ## 12. What Did We Estimate?
 
-Return to one observed photograph $x$. At the beginning, we wanted to evaluate $\log p_\theta(x)$. By the end, one draw from the encoder was enough for a stochastic update. What changed?
+Return to one observed face image $x$. At the beginning, we wanted to evaluate $\log p_\theta(x)$. By the end, one draw from the encoder was enough for a stochastic update. What changed?
 
 Draw $Z_1,\ldots,Z_K$ independently from $q_\phi(z\mid x)$. Compare three operations on the same samples.
 
