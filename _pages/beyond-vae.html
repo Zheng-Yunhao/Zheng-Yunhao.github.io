@@ -1,0 +1,530 @@
+---
+layout: profile
+title: "Beyond the VAE"
+permalink: /teaching/beyond-vae/
+lecture: true
+advanced_vae: true
+excerpt: "From rate and distortion to importance weighting, flows, hierarchical VAEs, discrete codes and representation autoencoders."
+---
+{% raw %}
+<!-- Generated from Beyond_VAE.md by _scripts/render_vae.py -->
+<div class="wrap reader">
+  <aside class="guide" aria-label="Lecture navigation">
+    <details class="contents" open>
+      <summary>Contents</summary>
+      <div><a href="#section-1"><span>01</span>Fixing a Broken ELBO</a>
+<a href="#section-2"><span>02</span>β-VAE and the Price of a Nat</a>
+<a href="#section-3"><span>03</span>IWAE and the Order of Averaging</a>
+<a href="#section-4"><span>04</span>Normalizing Flows and IAF</a>
+<a href="#section-5"><span>05</span>CVAE and Missing Information</a>
+<a href="#section-6"><span>06</span>LVAE, NVAE and VDVAE</a>
+<a href="#section-7"><span>07</span>Two-Stage VAE</a>
+<a href="#section-8"><span>08</span>VQ-VAE and Discrete Codes</a>
+<a href="#section-9"><span>09</span>VQGAN and Perceptual Quality</a>
+<a href="#section-10"><span>10</span>VA-VAE and Feature Alignment</a>
+<a href="#section-11"><span>11</span>RAE and Latent Diffusion</a>
+<a href="#section-12"><span>12</span>Which Experiment Should We Run?</a></div>
+    </details>
+    <div class="actions" hidden>
+      <button type="button" id="proofs">Expand all proofs</button>
+      <button type="button" id="print">Print</button>
+    </div>
+  </aside>
+  <article class="notes">
+<section class="chapter" id="section-1"><h2><span>1.</span> Fixing a Broken ELBO</h2>
+<p>Suppose our dataset contains just two portraits of the same person. In one she smiles. In the other she looks serious. Each portrait occurs half the time.</p>
+<p>We train two models. The first assigns a different code to each portrait and reconstructs both perfectly. The second ignores its input, flips a fair coin and displays one of the two portraits. <strong>Both models attain the best possible ELBO.</strong> How can we tell them apart?</p>
+<p>This note builds on <a href="/teaching/vae/">Variational Autoencoder</a>. We will keep returning to the same three questions. What does the code remember about this particular face? How do we infer its value? Where does a new code come from at generation time?</p>
+<h3>The cost of sending one image</h3>
+<p>In the <a href="/teaching/vae/#section-8">first lecture</a> we maximized the evidence lower bound for an observation <span class="tex">x</span>. Here we average its negative over the data distribution <span class="tex">P_0</span>. Let <span class="tex">X\sim P_0</span> and then <span class="tex">Z\sim q_\phi(z\mid X)</span>. We measure costs in nats, using natural logarithms.</p>
+<div class="tex">\begin{aligned}
+-\mathbb E_X\mathcal L(\theta,\phi;X)
+&amp;=\underbrace{\mathbb E_{X,Z}[-\log p_\theta(X\mid Z)]}_{\text{distortion }D}\\
+&amp;\quad+\underbrace{\mathbb E_X D_{\mathrm{KL}}\!\left(q_\phi(z\mid X)\|p(z)\right)}_{\text{rate }R}.
+\end{aligned}</div>
+<p>The distortion measures the surprise left in the image once the decoder has seen its code. The rate compares each image&#x27;s encoder distribution with the prior. Here <span class="tex">D</span> denotes distortion. We will write out the image dimension when we need it.</p>
+<p>Suppose we encode many images and erase the image labels. The remaining codes follow the <strong>aggregated posterior</strong></p>
+<div class="tex">q_\phi(z)=\mathbb E_{X\sim P_0}\!\left[q_\phi(z\mid X)\right].</div>
+<p>The difference between knowing the image and forgetting it is measured by mutual information,</p>
+<div class="tex">I(X;Z)=\mathbb E_{X,Z}\!\left[\log\frac{q_\phi(Z\mid X)}{q_\phi(Z)}\right].</div>
+<section class="result" id="result-1.1">
+<h4><span>Theorem 1.1</span> Two bounds on the information in a code</h4>
+<p>Assume the relevant entropies and expectations are finite. Under the data and encoder joint distribution,</p>
+<div class="tex">H(X)-D\ \le\ I(X;Z)\ \le\ R.</div>
+<p>The two gaps have different causes. Write <span class="tex">q_\phi(x\mid z)</span> for the conditional distribution of the data given an encoded value under this joint distribution. Then</p>
+<div class="tex">\begin{aligned}
+R-I(X;Z)&amp;=D_{\mathrm{KL}}(q_\phi(z)\|p(z)),\\
+D-H(X\mid Z)&amp;=\mathbb E_Z D_{\mathrm{KL}}(
+q_\phi(x\mid Z)\|p_\theta(x\mid Z)).
+\end{aligned}</div>
+<details class="proof" id="proof-1.1">
+<summary>Proof <span class="sr">of Theorem 1.1</span></summary>
+<div class="derivation"><p>Insert the aggregate density into the log ratio defining the rate,</p>
+<div class="tex">\begin{aligned}
+R&amp;=\mathbb E_{X,Z}\log\frac{q_\phi(Z\mid X)}{q_\phi(Z)}
++\mathbb E_Z\log\frac{q_\phi(Z)}{p(Z)}\\
+&amp;=I(X;Z)+D_{\mathrm{KL}}(q_\phi(z)\|p(z)).
+\end{aligned}</div>
+<p>For the distortion, add and subtract the conditional log density of the data,</p>
+<div class="tex">\begin{aligned}
+D&amp;=\mathbb E_{X,Z}[-\log q_\phi(X\mid Z)]\\
+&amp;\quad+\mathbb E_{X,Z}\log\frac{q_\phi(X\mid Z)}{p_\theta(X\mid Z)}.
+\end{aligned}</div>
+<p>The first expectation is <span class="tex">H(X\mid Z)</span>. Conditioning the second on <span class="tex">Z</span> gives the stated conditional KL. Use <span class="tex">I(X;Z)=H(X)-H(X\mid Z)</span> and nonnegativity of both KL terms. The same argument works with differential entropies when they exist and are finite. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>A rate of zero forces the code to carry no information. A large rate admits two explanations. The code may identify an image, or the whole cloud of codes may simply be far from the prior. For example, an encoder that always returns <span class="tex">\mathcal N(5,1)</span> against a standard normal prior spends <span class="tex">12.5</span> nats on every image and remembers nothing.</p>
+<h3>An entire line of equally good models</h3>
+<p>Label the two portraits <span class="tex">0</span> and <span class="tex">1</span>. Give <span class="tex">Z</span> a fair binary prior. The encoder copies the label with probability <span class="tex">1-\varepsilon</span> and flips it with probability <span class="tex">\varepsilon</span>. The decoder uses the same rule in reverse. Since the labels are equally likely, the aggregate is uniform and the decoder is the true conditional for this encoder. Both gaps in <a href="#result-1.1">Theorem 1.1</a> vanish.</p>
+<div class="tex">\begin{aligned}
+D&amp;=-\varepsilon\log\varepsilon-(1-\varepsilon)\log(1-\varepsilon),\\
+R&amp;=\log 2-D,\qquad \mathbb E_X\mathcal L=-\log 2.
+\end{aligned}</div>
+<p>Take <span class="tex">0\log 0=0</span>. At <span class="tex">\varepsilon=0</span>, the decoder knows which portrait to return. At <span class="tex">\varepsilon=1/2</span>, seeing <span class="tex">Z</span> is useless. Every intermediate model fits the observed distribution exactly.</p>
+<figure class="illustration" id="same-elbo" aria-labelledby="same-elbo-title" hidden><div class="fig-head"><strong id="same-elbo-title">Two portraits, one ELBO</strong></div><div class="plot"></div><figcaption>Each line carries probability from a portrait to a code. At a flip probability of 0.5, either portrait leads to either code equally often. Watch the total length of the two cost bars.</figcaption></figure>
+<p>This is the issue behind <a href="https://proceedings.mlr.press/v80/alemi18a.html">Fixing a Broken ELBO · Alemi et al., 2018</a>. The bound is valid. Its value alone cannot select a representation along this line.</p>
+<p>One remedy in the paper is to minimize distortion at a target rate. In their toy experiment the authors use a soft penalty of the form <span class="tex">D+|R-R^*|</span>. On our portrait line, the cost falls until the rate reaches the target <span class="tex">R^*</span> and stays flat above it. If we need a specific point, we can impose <span class="tex">R=R^*</span> directly. For instance, <span class="tex">R^*=\tfrac12\log 2</span> leaves exactly half of the portrait uncertainty for the decoder. A target rate is most informative when we also monitor aggregate mismatch.</p></section>
+<section class="chapter" id="section-2"><h2><span>2.</span> β-VAE and the Price of a Nat</h2>
+<p>Suppose our goal is to reconstruct faces as well as possible within an average rate budget <span class="tex">C</span>. The constrained problem is</p>
+<div class="tex">\min_{\theta,\phi} D\quad\text{subject to}\quad R\le C.</div>
+<p>For a fixed multiplier <span class="tex">\beta\ge0</span>, the Lagrangian is <span class="tex">D+\beta(R-C)</span>. Dropping the constant gives the objective of <a href="https://openreview.net/forum?id=Sy2fzU9gl">β-VAE · Higgins et al., 2017</a>,</p>
+<div class="tex">\boxed{\ \min_{\theta,\phi}\ D+\beta R\ }.</div>
+<p>In the original VAE, saving one nat of distortion exactly offsets spending one more nat of rate. When <span class="tex">\beta=3</span>, an additional nat is worthwhile only if it saves at least three nats of distortion. A fixed multiplier does not guarantee a specified budget in a nonconvex network.</p>
+<p>Apply this to the portraits. Along our line the cost is <span class="tex">\log 2+(\beta-1)R</span>. If <span class="tex">\beta&gt;1</span>, the cheapest model forgets everything. If <span class="tex">0\le\beta&lt;1</span>, the cheapest model transmits the entire label. In the latter case, the negative weighted cost can even exceed the log evidence.</p>
+<section class="result" id="result-2.1">
+<h4><span>Lemma 2.1</span> What increasing β guarantees</h4>
+<p>Fix the family of models. If <span class="tex">\beta_2&gt;\beta_1\ge0</span> and <span class="tex">(D_1,R_1)</span> and <span class="tex">(D_2,R_2)</span> are global optima at the two prices, then <span class="tex">R_2\le R_1</span> and <span class="tex">D_2\ge D_1</span>.</p>
+<details class="proof" id="proof-2.1">
+<summary>Proof <span class="sr">of Lemma 2.1</span></summary>
+<div class="derivation"><p>Optimality at the two prices gives</p>
+<div class="tex">\begin{aligned}
+D_1+\beta_1R_1&amp;\le D_2+\beta_1R_2,\\
+D_2+\beta_2R_2&amp;\le D_1+\beta_2R_1.
+\end{aligned}</div>
+<p>Adding gives <span class="tex">(\beta_2-\beta_1)(R_2-R_1)\le0</span>. The first inequality now gives <span class="tex">D_1-D_2\le\beta_1(R_2-R_1)\le0</span>. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<h3>A curved trade-off we can solve</h3>
+<p>Let <span class="tex">X</span> be a standardized scalar feature of a face, with <span class="tex">X\sim\mathcal N(0,1)</span>. For <span class="tex">0\le\rho&lt;1</span>, take an independent standard normal <span class="tex">\epsilon</span> and set</p>
+<div class="tex">Z=\rho X+\sqrt{1-\rho^2}\,\epsilon,\qquad p(z)=\mathcal N(0,1).</div>
+<p>The best squared-error prediction of <span class="tex">X</span> from <span class="tex">Z</span> is <span class="tex">\rho Z</span>. Fix the decoder standard deviation at <span class="tex">1/2</span>. Can we calculate the optimal rate without training a network?</p>
+<section class="result" id="result-2.2">
+<h4><span>Lemma 2.2</span> A Gaussian operating point</h4>
+<p>Within this family, after dropping the constant <span class="tex">\tfrac12\log(2\pi/4)</span> from the distortion, the cost and its minimizer for <span class="tex">\beta&gt;0</span> are</p>
+<div class="tex">2e^{-2R}+\beta R,\quad R^*=\max\!\left\{0,\frac12\log\frac4\beta\right\}.</div>
+<details class="proof" id="proof-2.2">
+<summary>Proof <span class="sr">of Lemma 2.2</span></summary>
+<div class="derivation"><p>The aggregate is standard normal. The Gaussian KL formula gives</p>
+<div class="tex">\begin{aligned}
+R&amp;=\tfrac12\mathbb E[\rho^2(X^2-1)-\log(1-\rho^2)]\\
+&amp;=-\tfrac12\log(1-\rho^2).
+\end{aligned}</div>
+<p>The residual <span class="tex">X-\rho Z</span> is jointly Gaussian with <span class="tex">Z</span> and uncorrelated with it. It therefore has conditional mean zero. Its variance is <span class="tex">1-\rho^2=e^{-2R}</span>. Dividing by twice the decoder variance gives <span class="tex">2e^{-2R}</span>. The derivative of the total cost is <span class="tex">\beta-4e^{-2R}</span> and the second derivative is positive. Enforce <span class="tex">R\ge0</span> to obtain the result. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<figure class="illustration" id="rate-price" aria-labelledby="rate-price-title" hidden><div class="fig-head"><strong id="rate-price-title">Where should the encoder stop spending?</strong></div><div class="plot"></div><figcaption>The curve shows distortion up to a constant. Lines of equal cost have slope −β. At an interior optimum the line touches the curve. At β = 4 the best rate reaches zero.</figcaption></figure>
+<p>This calculation also explains why a reported <span class="tex">\beta</span> is hard to transfer across implementations. Averaging the pixel loss over all <span class="tex">HWC</span> entries while summing the KL over latent coordinates multiplies the effective price by <span class="tex">HWC</span>.</p>
+<div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div><pre tabindex="0"><code><span class="keyword">def</span> beta_vae_loss(x, mean_x, mu, logvar, sigma_x, beta):
+    <span class="comment"># One reconstruction draw per image. sigma_x is fixed.</span>
+    error = (x - mean_x).flatten(<span class="number">1</span>).square().sum(<span class="number">1</span>)
+    distortion = error / (<span class="number">2</span> * sigma_x**<span class="number">2</span>)
+    rate = <span class="number">0.5</span> * (mu.square() + logvar.exp() - <span class="number">1</span> - logvar)
+    rate = rate.flatten(<span class="number">1</span>).sum(<span class="number">1</span>)
+    <span class="keyword">return</span> (distortion + beta * rate).mean()</code></pre></div>
+<h3>Will one coordinate learn to smile?</h3>
+<p>For a factorized prior, split the aggregate mismatch in <a href="#result-1.1">Theorem 1.1</a> by inserting the product of the aggregate marginals,</p>
+<div class="tex">\begin{aligned}
+R&amp;=I(X;Z)+D_{\mathrm{KL}}\!\left(q_\phi(z)\,\middle\|\,\prod_j q_\phi(z_j)\right)\\
+&amp;\quad+\sum_j D_{\mathrm{KL}}(q_\phi(z_j)\|p(z_j)).
+\end{aligned}</div>
+<p>The middle term is <strong>total correlation</strong>. Raising <span class="tex">\beta</span> penalizes dependence among coordinates, information about the input and marginal mismatch together. Even independent coordinates may have ambiguous meanings. Rotate two independent standard normal factors by <span class="tex">45^\circ</span>. The new coordinates remain independent, yet each mixes both original factors.</p>
+<p><a href="https://arxiv.org/abs/1802.04942">Chen et al., 2018</a> separate the terms to weight total correlation directly. <a href="https://arxiv.org/abs/1804.03599">Burgess et al., 2018</a> instead explore a growing capacity target with a penalty of the form <span class="tex">\gamma|R-C(t)|</span>. Below the target this penalty rewards increasing the rate. As the shifted Gaussian in <a href="#section-1">Section 1</a> showed, we must still check what those nats buy. <a href="https://proceedings.mlr.press/v97/locatello19a.html">Locatello et al., 2019</a> explain the role of inductive assumptions in recovering meaningful factors.</p></section>
+<section class="chapter" id="section-3"><h2><span>3.</span> IWAE and the Order of Averaging</h2>
+<p>Consider a different problem. We care about likelihood, and our decoder is fixed. The encoder often proposes a poor explanation for a particular portrait. Occasionally it finds an excellent one. What can we do with <span class="tex">K</span> independent proposals?</p>
+<p>Draw <span class="tex">Z_1,\ldots,Z_K</span> from <span class="tex">q_\phi(z\mid x)</span>. The <a href="/teaching/vae/#importance-weights">importance weights</a> correct for the proposal. Throughout this section assume the weights are positive, the proposal covers the posterior and the log expectations are finite.</p>
+<div class="tex">w_k=\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)},\qquad
+\mathbb E[w_k]=p_\theta(x).</div>
+<p>If we average the logs, we obtain a less noisy estimator of the same ELBO. <a href="https://arxiv.org/abs/1511.06349">Burda, Grosse &amp; Salakhutdinov, 2015</a> put the average <strong>inside the logarithm</strong>. The importance weighted autoencoder (IWAE) maximizes</p>
+<div class="tex">\mathcal L_K(x)=\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K w_k\right)\right].</div>
+<p>For <span class="tex">K=1</span> this is the ordinary ELBO. For a pair of weights <span class="tex">0.2</span> and <span class="tex">1.8</span>, the mean log is approximately <span class="tex">-0.511</span>, while the log of the mean is zero. This is the same geometry as <a href="/teaching/vae/#log-bias">the log-bias example</a>.</p>
+<section class="result" id="result-3.1">
+<h4><span>Theorem 3.1</span> Monotonicity in the number of proposals</h4>
+<p>For every <span class="tex">K\ge1</span>,</p>
+<div class="tex">\mathcal L_1(x)\le\mathcal L_K(x)\le\mathcal L_{K+1}(x)\le\log p_\theta(x).</div>
+<details class="proof" id="proof-3.1">
+<summary>Proof <span class="sr">of Theorem 3.1</span></summary>
+<div class="derivation"><p>Use <span class="tex">K+1</span> independent proposals. Each weight occurs exactly <span class="tex">K</span> times among the <span class="tex">K+1</span> averages formed by leaving out one proposal. Thus</p>
+<div class="tex">\frac1{K+1}\sum_i w_i
+=\frac1{K+1}\sum_{j=1}^{K+1}
+\left(\frac1K\sum_{i\ne j}w_i\right).</div>
+<p>Apply concavity of the log to the outer average. Its log is at least the average of the <span class="tex">K+1</span> logs of the inner averages. Each of those logs has expectation <span class="tex">\mathcal L_K(x)</span>. Taking expectations gives the middle inequality. Iterate from <span class="tex">K=1</span> for the first. Finally Jensen&#x27;s inequality and unbiasedness of the weight average give the upper bound. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<h3>A rare good proposal</h3>
+<p>Choose units so that <span class="tex">p_\theta(x)=1</span>. Suppose <span class="tex">w_k=0.2</span> with probability <span class="tex">0.9</span> and <span class="tex">w_k=8.2</span> with probability <span class="tex">0.1</span>. The expected weight is one. If exactly <span class="tex">j</span> of the <span class="tex">K</span> draws hit the rare outcome, the weight average is <span class="tex">0.2+8j/K</span>. We can compute the expectation exactly,</p>
+<div class="tex">\mathcal L_K=\sum_{j=0}^K \binom Kj
+0.1^j\,0.9^{K-j}\log\!\left(0.2+\frac{8j}{K}\right).</div>
+<figure class="illustration" id="importance-bound" aria-labelledby="importance-bound-title" hidden><div class="fig-head"><strong id="importance-bound-title">A bound in expectation</strong></div><div class="plot"></div><figcaption>The blue curve averages over all possible batches. The moving dot is one random batch. Resample at the same K. A single estimate can exceed the log evidence even though the expected bound never does.</figcaption></figure>
+<p>The law of large numbers gives almost sure convergence of the sample average to <span class="tex">p_\theta(x)</span>. To pass the limit through the expected log we need additional control. For example, if weights lie between two fixed positive constants, bounded convergence applies.</p>
+<h3>Which sample gets the gradient?</h3>
+<p>For reparameterized proposals, hold the base noise fixed. Direct differentiation of the log of the sum gives</p>
+<div class="tex">\nabla_{\theta,\phi}\log\!\left(\frac1K\sum_k w_k\right)
+=\sum_k\frac{w_k}{\sum_j w_j}\,\nabla_{\theta,\phi}\log w_k.</div>
+<p>The derivative includes the path through <span class="tex">Z_k</span>. A single large weight can dominate this update.</p>
+<figure class="algorithm" id="algorithm-1"><figcaption><strong>Algorithm 1</strong> One importance-weighted update</figcaption><p><strong>Input</strong> Batch of images <span class="tex">x_i</span>, encoder <span class="tex">q_\phi</span>, joint model <span class="tex">p_\theta</span>, number of draws <span class="tex">K</span>.</p><p><strong>Output</strong> Updated parameters <span class="tex">\theta,\phi</span>.</p><ol><li><strong>for</strong> each image <span class="tex">x_i</span> <strong>do</strong></li><li class="nested">Draw <span class="tex">K</span> independent base noises and reparameterize them to obtain <span class="tex">z_{i,1},\ldots,z_{i,K}</span>.</li><li class="nested">For each <span class="tex">k</span>, compute <span class="tex">\log w_{i,k}\gets\log p_\theta(x_i,z_{i,k})-\log q_\phi(z_{i,k}\mid x_i)</span>.</li><li class="nested"><span class="tex">\text{bound}_i\gets\operatorname{logsumexp}_k(\log w_{i,k})-\log K</span>.</li><li><strong>end for</strong></li><li>Ascend the batch mean of <span class="tex">\text{bound}_i</span> through both networks.</li></ol></figure>
+<div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div><pre tabindex="0"><code><span class="keyword">def</span> iwae_loss(log_px_z, log_pz, log_qz_x):
+    <span class="comment"># Each tensor has shape [K, batch], with event axes summed.</span>
+    log_w = log_px_z + log_pz - log_qz_x
+    log_k = log_w.new_tensor(log_w.shape[<span class="number">0</span>]).log()
+    <span class="keyword">return</span> -(torch.logsumexp(log_w, dim=<span class="number">0</span>) - log_k).mean()</code></pre></div>
+<p>Keep the sample axis separate from the batch axis. Averaging weights across images would combine estimates of different marginal densities. Also, tightness is a statement about objective values at fixed parameters. <a href="https://arxiv.org/abs/1802.04537">Rainforth et al., 2018</a> show that the usual inference-network gradient can lose signal relative to its noise as <span class="tex">K</span> grows.</p></section>
+<section class="chapter" id="section-4"><h2><span>4.</span> Normalizing Flows and IAF</h2>
+<p>If most proposals miss the posterior, can we change where the samples land? Suppose a shadow on a face could be explained by head angle or by lighting. The posterior may concentrate along a curved band of compatible pairs. A diagonal Gaussian wastes samples away from that band.</p>
+<p><a href="https://proceedings.mlr.press/v37/rezende15.html">Rezende &amp; Mohamed, 2015</a> start from a tractable <span class="tex">Z_0\sim q_{\phi,0}(z_0\mid x)</span> and apply a sequence of invertible transformations. For fixed <span class="tex">x</span> let</p>
+<div class="tex">Z_t=f_t(Z_{t-1};x),\qquad t=1,\ldots,T.</div>
+<p>Sampling is straightforward. The challenge is to evaluate the density at the new point so that we can still compute an ELBO or an importance weight.</p>
+<section class="result" id="result-4.1">
+<h4><span>Theorem 4.1</span> Transporting the log density</h4>
+<p>Suppose each map is differentiable and invertible with a differentiable inverse. At a transformed sample,</p>
+<div class="tex">\begin{aligned}
+&amp;\log q_{\phi,T}(z_T\mid x)=\log q_{\phi,0}(z_0\mid x)\\
+&amp;\qquad-\sum_{t=1}^T\log\left|\det
+\frac{\partial f_t(z_{t-1};x)}{\partial z_{t-1}}\right|.
+\end{aligned}</div>
+<details class="proof" id="proof-4.1">
+<summary>Proof <span class="sr">of Theorem 4.1</span></summary>
+<div class="derivation"><p>The change of variables formula equates the probability of a small input region with the probability of its image. The local volume multiplier is the absolute Jacobian determinant, so</p>
+<div class="tex">q_{\phi,t}(z_t\mid x)\left|\det\frac{\partial z_t}{\partial z_{t-1}}\right|
+=q_{\phi,t-1}(z_{t-1}\mid x).</div>
+<p>Take logarithms and sum over the steps. All intermediate log densities cancel. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>If a map doubles local volume, density halves. Substituting the theorem into the ELBO places the log absolute determinants in the objective with a <strong>plus sign</strong>,</p>
+<div class="tex">\mathbb E_{Z_0}\!\left[
+\log\frac{p_\theta(x,Z_T)}{q_{\phi,0}(Z_0\mid x)}
++\sum_t\log\left|\det\frac{\partial Z_t}{\partial Z_{t-1}}\right|
+\right].</div>
+<h3>A rank-one update</h3>
+<p>A planar flow takes <span class="tex">f(z)=z+u\tanh(w^\top z+b)</span>. Every displacement is parallel to <span class="tex">u</span>. The projection onto <span class="tex">w</span> decides how far to move. A dense determinant would be expensive, but the Jacobian differs from the identity by rank at most one.</p>
+<section class="result" id="result-4.2">
+<h4><span>Lemma 4.2</span> Planar determinant</h4>
+<p>For this map,</p>
+<div class="tex">\det\frac{\partial f}{\partial z}
+=1+(w^\top u)\big[1-\tanh^2(w^\top z+b)\big].</div>
+<p>The condition <span class="tex">w^\top u&gt;-1</span> suffices for invertibility.</p>
+<details class="proof" id="proof-4.2">
+<summary>Proof <span class="sr">of Lemma 4.2</span></summary>
+<div class="derivation"><p>Differentiate to obtain <span class="tex">I+u w^\top[1-\tanh^2(w^\top z+b)]</span>. The matrix determinant lemma <span class="tex">\det(I+ab^\top)=1+b^\top a</span> gives the formula. If <span class="tex">y=f(z)</span>, the scalar <span class="tex">s=w^\top z+b</span> solves</p>
+<div class="tex">w^\top y+b=s+(w^\top u)\tanh s.</div>
+<p>Under the stated condition the right side has positive derivative and ranges over the real line. The unique solution gives <span class="tex">z=y-u\tanh s</span>. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<h3>A triangular update</h3>
+<p><a href="https://arxiv.org/abs/1606.04934">Kingma et al., 2016</a> use an inverse autoregressive flow (IAF). In an affine version of one step,</p>
+<div class="tex">z&#x27;_j=\mu_j(z_{&lt;j},x)+\sigma_j(z_{&lt;j},x)z_j,\qquad \sigma_j&gt;0.</div>
+<p>The first <span class="tex">j-1</span> inputs determine the shift and scale. The Jacobian is triangular and its log determinant is <span class="tex">\sum_j\log\sigma_j</span>. A masked network computes every shift and scale in parallel because all input coordinates are already available. Inverting the map for an arbitrary output generally requires recovering the input coordinates in order. Variational inference repeatedly samples in the fast direction and tracks the density along that same path.</p>
+<p>For two coordinates try <span class="tex">z&#x27;_1=z_1</span> and <span class="tex">z&#x27;_2=a(z_1^2-1)+s z_2</span>. The determinant is <span class="tex">s</span>. Bend the cloud with <span class="tex">a</span> while keeping <span class="tex">s=1</span>. The coordinates become dependent even though every small area is preserved.</p>
+<figure class="illustration" id="flow-grid" aria-labelledby="flow-grid-title" hidden><div class="fig-head"><strong id="flow-grid-title">Bending a Gaussian without losing its density</strong></div><div class="plot"></div><figcaption>The grid and points undergo the same triangular map. Change the bend, then halve the vertical scale. The second operation doubles the density at every transported point.</figcaption></figure>
+<div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div><pre tabindex="0"><code><span class="keyword">def</span> flow_step(z, log_q, shift, log_scale):
+    <span class="comment"># The masked network sees x and strictly earlier coordinates.</span>
+    moved = shift + log_scale.exp() * z
+    <span class="keyword">return</span> moved, log_q - log_scale.sum(dim=-<span class="number">1</span>)</code></pre></div>
+<p>In practice, alternate the ordering of coordinates between steps. To combine this with Algorithm 1, evaluate the joint density at the final sample and use its corrected log density in the denominator. The generative model can stay exactly as it was.</p></section>
+<section class="chapter" id="section-5"><h2><span>5.</span> CVAE and Missing Information</h2>
+<p>Cover the lower half of a face. Call the visible part <span class="tex">c</span> and the missing part <span class="tex">x</span>. Two different mouths can complete the same upper face. A squared-error predictor trained to return a single answer may average a smile and a neutral expression.</p>
+<p>Here we want a distribution of completions. The conditional VAE (CVAE) of <a href="https://proceedings.neurips.cc/paper_files/paper/2015/hash/8d55a249e6baa5c06772297520da2051-Abstract.html">Sohn, Lee &amp; Yan, 2015</a> uses a conditional generative model together with an encoder that can see the answer during training,</p>
+<div class="tex">\begin{aligned}
+p_\theta(x,z\mid c)&amp;=p_\theta(z\mid c)\,p_\theta(x\mid z,c),\\
+q_\phi(z\mid x,c)&amp;\approx p_\theta(z\mid x,c).
+\end{aligned}</div>
+<p>The prior predicts plausible latent values from the visible face. The encoder can narrow them down after seeing the mouth. A standard normal prior independent of <span class="tex">c</span> is also possible, with the decoder receiving <span class="tex">c</span> directly.</p>
+<section class="result" id="result-5.1">
+<h4><span>Theorem 5.1</span> Conditional ELBO</h4>
+<p>For fixed <span class="tex">c</span> and a finite positive conditional likelihood, provided the KL terms are finite,</p>
+<div class="tex">\begin{aligned}
+&amp;\log p_\theta(x\mid c)\\
+&amp;\quad=\mathbb E_{q_\phi(z\mid x,c)}[\log p_\theta(x\mid Z,c)]\\
+&amp;\quad-D_{\mathrm{KL}}\!\left(q_\phi(z\mid x,c)\|p_\theta(z\mid c)\right)\\
+&amp;\quad+D_{\mathrm{KL}}\!\left(q_\phi(z\mid x,c)\|p_\theta(z\mid x,c)\right).
+\end{aligned}</div>
+<details class="proof" id="proof-5.1">
+<summary>Proof <span class="sr">of Theorem 5.1</span></summary>
+<div class="derivation"><p>Bayes&#x27; rule at fixed <span class="tex">c</span> gives</p>
+<div class="tex">\log p_\theta(x\mid c)
+=\log\frac{p_\theta(x\mid z,c)\,p_\theta(z\mid c)}{p_\theta(z\mid x,c)}.</div>
+<p>Insert and subtract <span class="tex">\log q_\phi(z\mid x,c)</span> and take the expectation under this encoder. Group the two log ratios. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>The first two terms can be optimized on paired training data. The final term is the gap. Notice the different conditioning in the two KLs. Only one distribution to the right of the KL bar has seen <span class="tex">x</span>.</p>
+<figure class="algorithm" id="algorithm-2"><figcaption><strong>Algorithm 2</strong> Training and sampling a face completion model</figcaption><p><strong>Input</strong> Paired training examples <span class="tex">(c,x)</span>, a new visible crop <span class="tex">c_{\mathrm{new}}</span> and a requested number <span class="tex">M</span> of completions.</p><p><strong>Output</strong> Samples of the missing region given the new crop.</p><ol><li><strong>for</strong> each training pair <span class="tex">(c,x)</span> <strong>do</strong></li><li class="nested">Reparameterize <span class="tex">z\sim q_\phi(z\mid x,c)</span>.</li><li class="nested">Maximize <span class="tex">\log p_\theta(x\mid z,c)-D_{\mathrm{KL}}(q_\phi(z\mid x,c)\|p_\theta(z\mid c))</span> with a stochastic update.</li><li><strong>end for</strong></li><li><strong>for</strong> <span class="tex">m=1,\ldots,M</span> <strong>do</strong></li><li class="nested">Draw <span class="tex">z_m\sim p_\theta(z\mid c_{\mathrm{new}})</span>.</li><li class="nested">Draw <span class="tex">x_m\sim p_\theta(x\mid z_m,c_{\mathrm{new}})</span>.</li><li><strong>end for</strong></li><li><strong>return</strong> <span class="tex">x_1,\ldots,x_M</span>.</li></ol></figure>
+<p>For a concrete diagnostic, suppose that among examples with the same <span class="tex">c</span>, a smile occurs with probability <span class="tex">0.8</span>. A binary code recording the expression exactly needs only <span class="tex">-0.8\log0.8-0.2\log0.2\approx0.500</span> nats of expected KL against the matching conditional prior. A fair prior charges <span class="tex">\log2\approx0.693</span> nats. The excess pays for ignoring a predictive clue in <span class="tex">c</span>.</p>
+<p>In general, apply <a href="#result-1.1">Theorem 1.1</a> separately for each condition and average,</p>
+<div class="tex">\begin{aligned}
+&amp;\mathbb E_{X,C}D_{\mathrm{KL}}\!\left(q_\phi(z\mid X,C)\|p_\theta(z\mid C)\right)\\
+&amp;\quad=I(X;Z\mid C)\\
+&amp;\qquad+\mathbb E_C D_{\mathrm{KL}}\!\left(q_\phi(z\mid C)\|p_\theta(z\mid C)\right).
+\end{aligned}</div>
+<p>If <span class="tex">c</span> almost determines <span class="tex">x</span>, a small conditional rate is natural. If several completions remain possible, keep the crop fixed and resample the latent. To isolate the effect of the code, compare decoder means before adding observation noise.</p></section>
+<section class="chapter" id="section-6"><h2><span>6.</span> LVAE, NVAE and VDVAE</h2>
+<p>An image has structure at many scales. A face can turn left or right. Given that pose, the eye positions are more predictable. Given those positions, a decoder still needs to choose small details around the eyelids. Can one latent group predict what the next group will need?</p>
+<p>Number the groups in <strong>generation order</strong>. The first group is sampled first. Write <span class="tex">z_{&lt;\ell}</span> for the groups already drawn. A hierarchical VAE can use</p>
+<div class="tex">\begin{aligned}
+p_\theta(x,z_{1:L})&amp;=p_\theta(x\mid z_{1:L})
+\prod_{\ell=1}^L p_\theta(z_\ell\mid z_{&lt;\ell}),\\
+q_\phi(z_{1:L}\mid x)&amp;=\prod_{\ell=1}^L q_\phi(z_\ell\mid x,z_{&lt;\ell}).
+\end{aligned}</div>
+<p>The first prior has no parents. Each conditional may also use a deterministic state summarizing earlier groups.</p>
+<section class="result" id="result-6.1">
+<h4><span>Theorem 6.1</span> A rate for each group</h4>
+<p>The negative ELBO for one image is the expected reconstruction cost plus the following sum of conditional rates. Each outer expectation uses the earlier groups drawn from <span class="tex">q_\phi(z_{&lt;\ell}\mid x)</span>.</p>
+<div class="tex">\sum_{\ell=1}^{L}\mathbb E_{Z_{&lt;\ell}\mid x}
+D_{\mathrm{KL}}\!\left(
+q_\phi(z_\ell\mid x,Z_{&lt;\ell})\|
+p_\theta(z_\ell\mid Z_{&lt;\ell})
+\right).</div>
+<details class="proof" id="proof-6.1">
+<summary>Proof <span class="sr">of Theorem 6.1</span></summary>
+<div class="derivation"><p>Expand the logarithm of the joint encoder-to-prior ratio into a sum,</p>
+<div class="tex">\log\frac{q_\phi(z_{1:L}\mid x)}{p_\theta(z_{1:L})}
+=\sum_{\ell=1}^L\log\frac{q_\phi(z_\ell\mid x,z_{&lt;\ell})}{p_\theta(z_\ell\mid z_{&lt;\ell})}.</div>
+<p>For each summand first integrate out all later groups. They have total conditional probability one. Integrating over <span class="tex">z_\ell</span> yields its conditional KL. The remaining expectation is over the earlier groups drawn from the encoder. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>The conditioning matters. If the first group already specifies the pose, a second group that copies it deterministically need not communicate the pose again. Its rate can be zero even when it strongly predicts the pose on its own.</p>
+<h3>Ladder VAE · 2016</h3>
+<p>In the <a href="https://arxiv.org/abs/1602.02282">Ladder Variational Autoencoder · Sønderby et al.</a>, a deterministic upward pass extracts evidence from the image at several scales. In the downward pass each sampled group provides context for a prior prediction at the next level. The encoder combines this prediction with the evidence from below.</p>
+<p>Suppose the prior for one coordinate is <span class="tex">\mathcal N(\mu_p,\sigma_p^2)</span> and the upward network supplies a Gaussian likelihood factor centered at <span class="tex">\hat\mu</span> with variance <span class="tex">\hat\sigma^2</span>. Multiply the factors and normalize.</p>
+<section class="result" id="result-6.2">
+<h4><span>Lemma 6.2</span> Precision-weighted fusion</h4>
+<p>The resulting Gaussian has</p>
+<div class="tex">\sigma_q^2=\frac{1}{\sigma_p^{-2}+\hat\sigma^{-2}},\quad
+\mu_q=\frac{\mu_p/\sigma_p^2+\hat\mu/\hat\sigma^2}
+{\sigma_p^{-2}+\hat\sigma^{-2}}.</div>
+<details class="proof" id="proof-6.2">
+<summary>Proof <span class="sr">of Lemma 6.2</span></summary>
+<div class="derivation"><p>The log product, up to a constant, is</p>
+<div class="tex">-\tfrac12\big(\sigma_p^{-2}+\hat\sigma^{-2}\big)z^2+
+\big(\mu_p/\sigma_p^2+\hat\mu/\hat\sigma^2\big)z.</div>
+<p>Completing the square gives both parameters. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<figure class="illustration" id="ladder-fusion" aria-labelledby="ladder-fusion-title" hidden><div class="fig-head"><strong id="ladder-fusion-title">When the image disagrees with the prior</strong></div><div class="plot"></div><figcaption>The top-down prediction is centered at −1 and the image evidence at +1. Narrowing the evidence increases its precision. The combined distribution can be narrower than either input. Each curve is normalized for display.</figcaption></figure>
+<h3>NVAE · 2020</h3>
+<p><a href="https://arxiv.org/abs/2007.03898">NVAE · Vahdat &amp; Kautz</a> builds a deep multiscale hierarchy with depthwise separable convolutions in the generative network and spectral regularization for stability. One particularly useful idea is to predict a correction to the conditional prior. For one Gaussian coordinate, the encoder outputs a mean offset <span class="tex">\Delta\mu</span> and a positive scale multiplier <span class="tex">\Delta\sigma</span>,</p>
+<div class="tex">q=\mathcal N\!\left(\mu_p+\Delta\mu,\;(\sigma_p\Delta\sigma)^2\right).</div>
+<p>Substitute into the Gaussian KL against <span class="tex">\mathcal N(\mu_p,\sigma_p^2)</span>,</p>
+<div class="tex">D_{\mathrm{KL}}(q\|p)=\tfrac12\left[
+\frac{(\Delta\mu)^2}{\sigma_p^2}+(\Delta\sigma)^2-1-2\log\Delta\sigma\right].</div>
+<p>When the image adds no new evidence, predicting <span class="tex">(0,1)</span> suffices, even if the prior changes with every parent draw. Unlike the product in <a href="#result-6.2">Lemma 6.2</a>, this parameterization also allows the posterior to become wider than the prior.</p>
+<h3>VDVAE · 2020 preprint</h3>
+<p><a href="https://arxiv.org/abs/2011.10650">Very Deep VAE · Child</a> asks what happens when we increase <strong>stochastic depth</strong>. Adding ten deterministic residual blocks between two random draws still gives two stochastic groups. VDVAE makes many successive draws, including multiple draws at the same spatial resolution. Its <a href="https://github.com/openai/vdvae/blob/main/vae.py">decoder blocks</a> update a shared state using a conditional prior and a sampled latent. During inference the encoder supplies features at the matching resolution.</p>
+<p>Why connect this to autoregressive models? For discrete pixels, imagine one group per pixel. Let the encoder copy pixel <span class="tex">x_\ell</span> exactly into <span class="tex">z_\ell</span> and let the final decoder copy all groups back. The distortion vanishes and the KL in group <span class="tex">\ell</span> reduces to <span class="tex">-\log p_\theta(x_\ell\mid x_{&lt;\ell})</span>. Their sum is the autoregressive negative log likelihood. This limiting construction explains the connection. A practical VDVAE uses learned, parallel groups of features.</p>
+<figure class="algorithm" id="algorithm-3"><figcaption><strong>Algorithm 3</strong> One ancestral pass through a hierarchical VAE</figcaption><p><strong>Input</strong> Conditional priors, an image decoder and optionally an image <span class="tex">x</span> for inference.</p><p><strong>Output</strong> A sample in generation mode or a negative ELBO estimate in inference mode.</p><ol><li>If inferring, compute the upward features of <span class="tex">x</span> once and set the accumulated rate to zero.</li><li><strong>for</strong> <span class="tex">\ell=1,\ldots,L</span> <strong>do</strong></li><li class="nested">Compute <span class="tex">p_\theta(z_\ell\mid z_{&lt;\ell})</span> from the current downward state.</li><li class="nested">In generation mode, sample <span class="tex">z_\ell</span> from this prior.</li><li class="nested">In inference mode, form <span class="tex">q_\phi(z_\ell\mid x,z_{&lt;\ell})</span>, add its KL against the prior and draw <span class="tex">z_\ell</span> from it.</li><li class="nested">Update the downward state with <span class="tex">z_\ell</span>.</li><li><strong>end for</strong></li><li>In generation mode, draw an image from <span class="tex">p_\theta(x\mid z_{1:L})</span>.</li><li>In inference mode, return the accumulated rate minus <span class="tex">\log p_\theta(x\mid z_{1:L})</span>.</li></ol></figure>
+<p>To find out what early groups control, keep the first few draws fixed and regenerate all subsequent groups from their conditional priors. Repeat at several cutoffs. Whether pose stabilizes before texture is an empirical question. The factorization alone does not assign a meaning to each layer.</p></section>
+<section class="chapter" id="section-7"><h2><span>7.</span> Two-Stage VAE</h2>
+<p>Suppose the model reconstructs held-out faces convincingly, but new faces drawn from the prior look poor. The first question to ask is whether the decoder sees the same kinds of codes during training and generation.</p>
+<p>For reconstruction the codes come from <span class="tex">q_\phi(z)</span>. For generation they come from <span class="tex">p(z)</span>. In one dimension, imagine half the training codes concentrate around <span class="tex">-3</span> and half around <span class="tex">+3</span>, with unit variance within each cluster. A standard normal prior places about <span class="tex">68\%</span> of its draws between <span class="tex">-1</span> and <span class="tex">1</span>. The aggregate puts only about <span class="tex">2.3\%</span> there. The decoder has little experience with the very codes we sample most often.</p>
+<figure class="illustration" id="prior-mismatch" aria-labelledby="prior-mismatch-title" hidden><div class="fig-head"><strong id="prior-mismatch-title">Where does the decoder get its inputs?</strong></div><div class="plot"></div><figcaption>The dashed curve shows the training codes. Move the two centers of the sampling distribution apart. The shaded interval is the region between −1 and 1. The readouts compare how often the two distributions visit it.</figcaption></figure>
+<h3>What would the best prior be?</h3>
+<section class="result" id="result-7.1">
+<h4><span>Lemma 7.1</span> The cost of a mismatched prior</h4>
+<p>Hold the encoder and decoder fixed. Replacing <span class="tex">p(z)</span> with the aggregate <span class="tex">q_\phi(z)</span> improves the average ELBO by exactly <span class="tex">D_{\mathrm{KL}}(q_\phi(z)\|p(z))</span>, assuming finite costs.</p>
+<details class="proof" id="proof-7.1">
+<summary>Proof <span class="sr">of Lemma 7.1</span></summary>
+<div class="derivation"><p>Only the expected log prior changes. The difference is</p>
+<div class="tex">\mathbb E_{X,Z}\log\frac{q_\phi(Z)}{p(Z)}
+=\mathbb E_{Z\sim q_\phi(z)}\log\frac{q_\phi(Z)}{p(Z)}.</div>
+<p>This is the stated divergence. No other prior can give a larger improvement, by <a href="#result-1.1">Theorem 1.1</a> and nonnegativity of the remaining mismatch. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>We could sample the aggregate exactly by picking a training image and running the encoder. That would require retaining the data and repeating the first encoding step at generation time. Can we learn a sampler for this distribution?</p>
+<h3>Fitting a model to the codes</h3>
+<p>The <a href="https://arxiv.org/abs/1903.05789">Two-Stage VAE · Dai &amp; Wipf, 2019</a> treats draws from the first encoder as a new dataset. Freeze the first model. Train a second VAE with latent <span class="tex">U</span>, prior <span class="tex">p(u)</span> and decoder <span class="tex">p_\psi(z\mid u)</span>. Its marginal</p>
+<div class="tex">p_\psi(z)=\int p_\psi(z\mid u)p(u)\,\mathrm du</div>
+<p>is the new sampling distribution for the first decoder. To fit it, the second encoder <span class="tex">q_\lambda(u\mid z)</span> optimizes the usual bound on <span class="tex">\log p_\psi(z)</span>,</p>
+<div class="tex">\mathbb E_{Z\sim q_\phi(z)}\!\left[
+\begin{aligned}
+&amp;\mathbb E_{q_\lambda(u\mid Z)}\log p_\psi(Z\mid U)\\
+&amp;-D_{\mathrm{KL}}(q_\lambda(u\mid Z)\|p(u))
+\end{aligned}
+\right].</div>
+<figure class="algorithm" id="algorithm-4"><figcaption><strong>Algorithm 4</strong> Learn a second-stage sampler</figcaption><p><strong>Input</strong> Trained first-stage encoder and decoder, images <span class="tex">x_i</span> and a fresh VAE for codes.</p><p><strong>Output</strong> A sampler for face images.</p><ol><li>Freeze the first encoder and decoder.</li><li><strong>while</strong> fitting the second VAE <strong>do</strong></li><li class="nested">Draw a batch of <span class="tex">x_i</span> and sample <span class="tex">z_i\sim q_\phi(z\mid x_i)</span>.</li><li class="nested">Update the second VAE on the batch of <span class="tex">z_i</span> using its own ELBO.</li><li><strong>end while</strong></li><li>Draw <span class="tex">u\sim p(u)</span>, then <span class="tex">z\sim p_\psi(z\mid u)</span>, then <span class="tex">x\sim p_\theta(x\mid z)</span>.</li><li><strong>return</strong> <span class="tex">x</span>.</li></ol></figure>
+<p>Sampling the first encoder matters. Replacing its draws with means deletes the within-image variance and changes the distribution seen by the second stage. The final generative chain <span class="tex">U\to Z\to X</span> looks much like a two-level hierarchy. The training procedure distinguishes them. In <a href="#section-6">Section 6</a> the image loss can reshape every level. Here the second stage fits a fixed distribution of codes.</p>
+<h3>A limit on what the second stage can repair</h3>
+<p>Suppose the first encoder returns the same distribution for every image. Its aggregate could already match the prior perfectly. Fitting that distribution more accurately would recover no information about the missing smile. Even with an informative code, the second VAE has its own approximation gap, so <a href="#result-7.1">Lemma 7.1</a> describes an ideal improvement.</p>
+<p>A useful controlled comparison is to draw one batch of codes from the original prior, another from the fitted prior and a third by encoding unrelated held-out images. Run all three through the same frozen decoder. If even the third batch looks poor, inspect the first stage before increasing the capacity of the second.</p></section>
+<section class="chapter" id="section-8"><h2><span>8.</span> VQ-VAE and Discrete Codes</h2>
+<p>Can we give each image region an address in a learned dictionary? In <a href="https://arxiv.org/abs/1711.00937">VQ-VAE · van den Oord, Vinyals &amp; Kavukcuoglu, 2017</a>, the encoder produces a grid of vectors. At each site a <strong>vector quantizer</strong> replaces the current vector by its nearest entry in a codebook <span class="tex">e_1,\ldots,e_K</span>.</p>
+<p>For one site let <span class="tex">h</span> be its encoder output. The index and the decoder input are</p>
+<div class="tex">k^*=\arg\min_{1\le k\le K}\|h-e_k\|^2,\qquad z_q=e_{k^*}.</div>
+<p>Break ties by the smallest index. The decoder receives an entire grid of these selected vectors. One index in isolation need not correspond to a recognizable patch, since the decoder can use neighboring sites.</p>
+<figure class="illustration" id="quantize" aria-labelledby="quantize-title" hidden><div class="fig-head"><strong id="quantize-title">A continuous input and a discrete answer</strong></div><div class="plot"></div><figcaption>Drag the encoder output across a cell boundary, or use the sliders. The dashed segment connects it to the selected embedding. Inside a cell the decoder input stays fixed, no matter how far the encoder output moves.</figcaption></figure>
+<h3>Where did the KL go?</h3>
+<section class="result" id="result-8.1">
+<h4><span>Lemma 8.1</span> Uniform categorical prior</h4>
+<p>Suppose an image has <span class="tex">M</span> sites and its encoder deterministically selects one index per site. For an independent uniform prior over <span class="tex">K</span> choices at each site, the KL for the complete grid is <span class="tex">M\log K</span>.</p>
+<details class="proof" id="proof-8.1">
+<summary>Proof <span class="sr">of Lemma 8.1</span></summary>
+<div class="derivation"><p>A given image assigns mass one to a single index grid. The prior assigns that grid probability <span class="tex">K^{-M}</span>. In the discrete KL sum the only nonzero term is <span class="tex">\log(1/K^{-M})=M\log K</span>. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>This cost is constant even if all images select exactly the same grid. In that extreme <span class="tex">I(X;Z)=0</span> and the entire cost is aggregate mismatch. With <span class="tex">K=512</span> and a <span class="tex">16\times16</span> grid, fixed-length indices occupy <span class="tex">256\times9=2304</span> bits per image. A learned prior can use dependencies to assign shorter ideal codelengths to common grids.</p>
+<h3>Getting a gradient across a cell boundary</h3>
+<p>For fixed embeddings the selected vector is locally constant almost everywhere as a function of <span class="tex">h</span>. Its true derivative gives no useful training signal to the encoder. Write <span class="tex">\operatorname{sg}(v)</span> for a copy of <span class="tex">v</span> whose gradient is stopped. Use the straight-through expression</p>
+<div class="tex">z_{\mathrm{st}}=h+\operatorname{sg}(e_{k^*}-h).</div>
+<p>In the forward pass it equals the selected vector. Backpropagation treats its derivative with respect to <span class="tex">h</span> as the identity. This is a <strong>biased surrogate gradient</strong>. For a single site the three loss contributions are</p>
+<div class="tex">\begin{aligned}
+&amp;-\log p_\theta(x\mid z_{\mathrm{st}})\\
+&amp;\quad+\|\operatorname{sg}(h)-e_{k^*}\|^2
++\beta_{\mathrm{commit}}\|h-\operatorname{sg}(e_{k^*})\|^2 .
+\end{aligned}</div>
+<p>The decoder term is evaluated once per image, with embedding and commitment costs accumulated over sites. The middle term moves the selected embedding toward the encoder output. The last term discourages the encoder from drifting away. Its coefficient plays a different role from <span class="tex">\beta</span> in <a href="#section-2">Section 2</a>.</p>
+<p>For example, at <span class="tex">h=1.4</span>, <span class="tex">e_{k^*}=1</span> and <span class="tex">\beta_{\mathrm{commit}}=0.25</span>, the codebook gradient is <span class="tex">-0.8</span> and the commitment gradient on the encoder is <span class="tex">0.2</span>. A descent step brings the two values closer from opposite sides.</p>
+<div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div><pre tabindex="0"><code><span class="keyword">def</span> quantize(h, codebook, commitment=<span class="number">0.25</span>):
+    <span class="comment"># h: [batch, height, width, channels], codebook: [K, channels]</span>
+    flat = h.reshape(-<span class="number">1</span>, h.shape[-<span class="number">1</span>])
+    <span class="keyword">with</span> torch.no_grad():
+        dist = (flat.square().sum(<span class="number">1</span>, keepdim=<span class="keyword">True</span>)
+                + codebook.square().sum(<span class="number">1</span>)
+                - <span class="number">2</span> * flat @ codebook.T)
+        ids = dist.argmin(dim=<span class="number">1</span>)
+
+    selected = codebook[ids].reshape_as(h)
+    table_loss = (h.detach() - selected).square().sum(-<span class="number">1</span>).mean()
+    commit_loss = (h - selected.detach()).square().sum(-<span class="number">1</span>).mean()
+    z = h + (selected - h).detach()
+    <span class="keyword">return</span> z, ids.reshape(h.shape[:-<span class="number">1</span>]), table_loss + commitment * commit_loss</code></pre></div>
+<p>Here the auxiliary terms are averaged over sites. Pass <code>z</code> to the decoder, and add the returned auxiliary cost to a consistently scaled reconstruction loss. The embedding lookup stays outside <code>no_grad</code> so the table can learn.</p>
+<h3>Who generates the indices?</h3>
+<p>Freeze the tokenizer, flatten the grid in a specified order and train a prior by maximizing</p>
+<div class="tex">\log p_\psi(k_1,\ldots,k_M)
+=\sum_{i=1}^M\log p_\psi(k_i\mid k_{&lt;i}).</div>
+<p>The original image model uses a PixelCNN prior. To sample, predict indices in order, look up the embeddings and decode the grid. This resembles the two-stage procedure of <a href="#section-7">Section 7</a>, except that now the second model predicts categorical choices.</p>
+<p>Measure the empirical fraction of assignments to each entry, say <span class="tex">\pi_k</span>. The usage perplexity <span class="tex">\exp(-\sum_k\pi_k\log\pi_k)</span> ranges from one to <span class="tex">K</span>. It detects unused entries, but cannot tell whether the next index is predictable from earlier ones. A repeated checkerboard can use two symbols equally often and still be completely predictable after its first tile.</p></section>
+<section class="chapter" id="section-9"><h2><span>9.</span> VQGAN and Perceptual Quality</h2>
+<p>Consider a single row of pixels crossing a fine strand of hair. There are two plausible locations for it, one pixel apart. Under squared error the best deterministic prediction is their average. That average can be a pair of faint streaks, even if no training image contains such a pair.</p>
+<figure class="illustration" id="texture-average" aria-labelledby="texture-average-title" hidden><div class="fig-head"><strong id="texture-average-title">Two textures and their pixelwise average</strong></div><div class="plot"></div><figcaption>The two possible textures have opposite phase. The textures are equally likely and each pixel is either zero or one. The conditional mean minimizes expected squared error. Move the slider toward either texture to recover local contrast and see how much squared error this costs.</figcaption></figure>
+<p><a href="https://arxiv.org/abs/2012.09841">VQGAN · Esser, Rombach &amp; Ommer, 2021</a> keeps the discrete grid and changes the training signal for the tokenizer. A feature loss compares perceptual structure. A patch discriminator learns to distinguish real local image statistics from reconstructed ones. A transformer subsequently models dependencies among the discrete indices.</p>
+<h3>Separating the two optimizations</h3>
+<p>Let <span class="tex">\hat x</span> be the reconstruction and <span class="tex">s(x)</span> the score of a discriminator patch. Expectations below also average over patches. One hinge-loss implementation trains the discriminator to minimize</p>
+<div class="tex">\mathbb E\!\left[\max(0,1-s(x))+\max(0,1+s(\hat x))\right].</div>
+<p>Detach the reconstruction during this step. In the tokenizer update, hold the discriminator weights fixed but let the gradient flow through its input. A schematic version of the <a href="https://github.com/CompVis/taming-transformers/blob/master/taming/modules/losses/vqperceptual.py">authors&#x27; implementation</a> minimizes</p>
+<div class="tex">\begin{aligned}
+&amp;\underbrace{\mathbb E\!\left[\|x-\hat x\|_1+\lambda_{\mathrm{perc}}
+\,\mathrm{LPIPS}(x,\hat x)\right]}_{\text{reconstruction and perceptual cost}}\\
+&amp;\quad+\text{quantization costs}
+-\lambda_{\mathrm{adv}}\mathbb E[s(\hat x)] .
+\end{aligned}</div>
+<p>LPIPS compares activations of a pretrained network. The adversarial term rewards reconstructions that the patch discriminator scores highly. A common adaptive choice balances gradient norms at the decoder&#x27;s last layer. Divide the reconstruction and perceptual gradient norm by the adversarial gradient norm plus a small constant, clip the ratio and detach it before weighting the update. This helps when the two losses have incomparable units.</p>
+<figure class="algorithm" id="algorithm-5"><figcaption><strong>Algorithm 5</strong> From a VQGAN tokenizer to a generative model</figcaption><p><strong>Input</strong> Training images, an encoder, a codebook, a decoder, a patch discriminator and a transformer.</p><p><strong>Output</strong> An image sampler.</p><ol><li><strong>while</strong> training the tokenizer <strong>do</strong></li><li class="nested">Encode, quantize and decode a minibatch to obtain reconstructions.</li><li class="nested">Update the discriminator on real images and detached reconstructions once adversarial training starts.</li><li class="nested">Update the tokenizer using reconstruction, perceptual, quantization and active adversarial terms.</li><li><strong>end while</strong></li><li>Freeze the tokenizer and encode images into grids of indices.</li><li>Train the transformer to predict each next index from its predecessors.</li><li>Sample an index sequence, restore the spatial grid, look up embeddings and decode.</li></ol></figure>
+<p>The grid resolution affects the prior&#x27;s computational cost. For <span class="tex">256\times256</span> images, downsampling each axis by 16 leaves 256 tokens. Downsampling by 8 leaves 1,024. A full attention matrix then has sixteen times as many entries. A stronger tokenizer can make a coarser grid useful, at the risk of discarding details or synthesizing plausible replacements.</p>
+<p>A sharp eyelash may be in the wrong place. If the question concerns fidelity to a particular face, compare the reconstruction with the original. If the question concerns realism, inspect independent samples as well. The perceptual and adversarial objective has no general interpretation as a bound on image log likelihood.</p></section>
+<section class="chapter" id="section-10"><h2><span>10.</span> VA-VAE and Feature Alignment</h2>
+<p>Suppose we replace the transformer over discrete indices with a diffusion model over continuous latent arrays. We can often improve reconstruction by increasing the number of channels per spatial site. Will a generator of fixed size find these wider codes easier to learn?</p>
+<p>Take a code and apply an invertible transformation to it. Undo that transformation at the start of the decoder. Every reconstruction stays identical, but a simple distribution of codes can become a thin, curved distribution like the one in <a href="#section-4">Section 4</a>. <strong>Reconstruction alone leaves the geometry of the codes undetermined.</strong></p>
+<p><a href="https://arxiv.org/abs/2501.01423">VA-VAE · Yao, Yang &amp; Wang, 2025</a> stands for Vision Foundation Model Aligned VAE. The encoder remains trainable. A frozen vision model supplies a reference for the organization of features while the autoencoder learns to reconstruct images. The authors call the additional training term the VF loss.</p>
+<h3>What should two patches have in common?</h3>
+<p>Consider an image with <span class="tex">N</span> matched spatial positions. Write <span class="tex">z_i</span> for the trainable latent at position <span class="tex">i</span> and <span class="tex">f_i</span> for the frozen reference feature there. A learned linear map <span class="tex">W</span> projects a latent into the reference feature dimension. Write <span class="tex">\cos(a,b)</span> for cosine similarity between two nonzero vectors.</p>
+<p>The first penalty checks whether corresponding features point in similar directions,</p>
+<div class="tex">\frac1N\sum_i \max\!\left(0,\ 1-m_1-\cos(Wz_i,f_i)\right).</div>
+<p>If <span class="tex">m_1=0.1</span>, a similarity of <span class="tex">0.92</span> is close enough. A similarity of <span class="tex">0.7</span> incurs a penalty of <span class="tex">0.2</span>. The margin leaves some room for details useful to the decoder.</p>
+<p>The second penalty compares the relationships between positions within the same image,</p>
+<div class="tex">\frac{1}{N^2}\sum_{i,j}\max\!\left(0,\
+\left|\cos(z_i,z_j)-\cos(f_i,f_j)\right|-m_2\right).</div>
+<p>If the reference sees the two eye regions as similar to each other and different from the background, the latent grid is encouraged to preserve that pattern. Both cosine matrices have shape <span class="tex">N\times N</span>, even if the original feature dimensions differ.</p>
+<section class="result" id="result-10.1">
+<h4><span>Lemma 10.1</span> What a pairwise loss cannot see</h4>
+<p>A common orthogonal transformation of all latent vectors leaves the pairwise penalty unchanged.</p>
+<details class="proof" id="proof-10.1">
+<summary>Proof <span class="sr">of Lemma 10.1</span></summary>
+<div class="derivation"><p>For <span class="tex">U^\top U=I</span>, <span class="tex">(Uz_i)^\top(Uz_j)=z_i^\top z_j</span> and <span class="tex">\|Uz_i\|=\|z_i\|</span>. All pairwise cosine similarities are therefore unchanged. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>With a fixed identity projection, a common rotation can change the first penalty. In the full model, a learnable projection can itself absorb a common rotation by changing <span class="tex">W</span> to <span class="tex">WU^\top</span>. Alignment need not determine a unique latent basis.</p>
+<figure class="illustration" id="feature-alignment" aria-labelledby="feature-alignment-title" hidden><div class="fig-head"><strong id="feature-alignment-title">Do matching relationships imply matching directions?</strong></div><div class="plot"></div><figcaption>Two reference features are perpendicular. Here the projection is fixed to the identity and both margins are 0.1. Rotate both learned vectors together, then rotate the second one alone. The readouts average over the two positions and all four ordered pairs.</figcaption></figure>
+<div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div><pre tabindex="0"><code><span class="keyword">def</span> alignment_losses(z, reference, project, m1, m2):
+    <span class="comment"># Matched grids flattened to [batch, sites, channels].</span>
+    normalize = torch.nn.functional.normalize
+    teacher = normalize(reference.detach(), dim=-<span class="number">1</span>)
+    student = normalize(project(z), dim=-<span class="number">1</span>)
+    point = (<span class="number">1</span> - m1 - (student * teacher).sum(-<span class="number">1</span>)).relu().mean()
+
+    latent = normalize(z, dim=-<span class="number">1</span>)
+    pairs = latent @ latent.transpose(-<span class="number">1</span>, -<span class="number">2</span>)
+    target = teacher @ teacher.transpose(-<span class="number">1</span>, -<span class="number">2</span>)
+    relation = ((pairs - target).abs() - m2).relu().mean()
+    <span class="keyword">return</span> point, relation</code></pre></div>
+<p>The paper balances the combined alignment term against reconstruction using gradient norms at the encoder&#x27;s last convolution and a tunable multiplier. Compare this with the decoder-side balancing in <a href="#section-9">Section 9</a>. Here the question is how strongly the teacher may move the encoder. The feature matrices also have a computational cost. Doubling the grid width and height multiplies their number of entries by sixteen.</p>
+<p>The frozen teacher can be removed when using the trained tokenizer. A separate generator still has to learn the distribution of its latents. The paper pairs VA-VAE with LightningDiT. To study the effect of alignment itself, keep the generator architecture and its training budget fixed.</p></section>
+<section class="chapter" id="section-11"><h2><span>11.</span> RAE and Latent Diffusion</h2>
+<p>What if we simply keep the pretrained representation and train a decoder for it? In the <a href="https://arxiv.org/abs/2510.11690">Representation Autoencoder · Zheng et al., 2025</a>, a frozen encoder such as DINO, SigLIP or MAE supplies the actual feature tokens. A decoder learns to reconstruct the image from those tokens. Compare the role of the pretrained model in the two approaches.</p>
+<ul><li><strong>VA-VAE.</strong> The pretrained network guides a separate trainable encoder through an alignment loss.</li><li><strong>RAE.</strong> The pretrained network is the encoder. Its output is the representation the generator must learn.</li></ul>
+<p>The abbreviation also appears in <a href="https://arxiv.org/abs/1903.12436">Regularized Autoencoders · Ghosh et al.</a>, where a deterministic autoencoder is regularized and a density is fitted to its codes after training. Here RAE refers to the representation autoencoder.</p>
+<h3>What information can the decoder recover?</h3>
+<p>Suppose the frozen encoder maps two portraits to exactly the same representation. Every deterministic decoder then returns the same reconstruction for both. Under squared error the best prediction is their conditional mean. A perceptual decoder can supply plausible missing detail, but the code cannot tell us which detail belonged to the original.</p>
+<p>There is also a second problem. A decoder trained only on clean encoder outputs may fail on nearby points sampled by an imperfect generator. The RAE authors perturb features during decoder training, adding Gaussian noise with a randomly sampled scale. The following calculation explains why local sensitivity matters.</p>
+<section class="result" id="result-11.1">
+<h4><span>Lemma 11.1</span> Noise augmentation for a linear decoder</h4>
+<p>Let <span class="tex">\epsilon\sim\mathcal N(0,I)</span> and hold <span class="tex">x,z</span> and the noise scale <span class="tex">\sigma</span> fixed. For a decoder <span class="tex">z\mapsto Az+b</span>,</p>
+<div class="tex">\begin{aligned}
+&amp;\mathbb E_\epsilon\|x-A(z+\sigma\epsilon)-b\|^2\\
+&amp;\quad=\|x-Az-b\|^2+\sigma^2\|A\|_F^2.
+\end{aligned}</div>
+<details class="proof" id="proof-11.1">
+<summary>Proof <span class="sr">of Lemma 11.1</span></summary>
+<div class="derivation"><p>Expand the square. The cross term vanishes since <span class="tex">\mathbb E\epsilon=0</span>. The remaining noise term is</p>
+<div class="tex">\sigma^2\mathbb E[\epsilon^\top A^\top A\epsilon]
+=\sigma^2\operatorname{tr}(A^\top A)=\sigma^2\|A\|_F^2.</div>
+<p><span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>This is exact for the stated linear decoder and loss. In a nonlinear decoder the local Jacobian describes the first-order response to noise. Curvature can also affect the expected error.</p>
+<h3>A generator for the feature tokens</h3>
+<p>A representation autoencoder by itself reconstructs inputs. To generate a fresh image, fit a model to the frozen features. Here is a simple straight-line <a href="https://arxiv.org/abs/2210.02747">flow matching</a> construction. Normalize the clean tokens <span class="tex">z</span> using fixed training statistics and draw independent standard Gaussian noise <span class="tex">\epsilon</span> of the same shape. Use the convention that <span class="tex">t=0</span> is clean and <span class="tex">t=1</span> is noise.</p>
+<div class="tex">z_t=(1-t)z+t\epsilon,\qquad \frac{\mathrm d z_t}{\mathrm dt}=\epsilon-z.</div>
+<p>A diffusion transformer (DiT) can learn a velocity field by minimizing</p>
+<div class="tex">\mathbb E_{z,\epsilon,t}\!\left[\|v_\theta(z_t,t)-(\epsilon-z)\|^2\right].</div>
+<p>Many pairs <span class="tex">(z,\epsilon)</span> can pass through the same point. Squared error trains the network toward the <strong>conditional mean velocity</strong> at that point. How can one velocity represent many paths crossing the same point?</p>
+<section class="result" id="result-11.2">
+<h4><span>Lemma 11.2</span> Transport by the mean velocity</h4>
+<p>Let <span class="tex">Z_t=(1-t)Z+t\epsilon</span> have finite first moments. For each time <span class="tex">t</span> use the velocity <span class="tex">v(z,t)=\mathbb E[\epsilon-Z\mid Z_t=z]</span>. For every smooth compactly supported test function <span class="tex">g</span>,</p>
+<div class="tex">\frac{\mathrm d}{\mathrm dt}\mathbb E[g(Z_t)]
+=\mathbb E[\nabla g(Z_t)^\top v(Z_t,t)].</div>
+<details class="proof" id="proof-11.2">
+<summary>Proof <span class="sr">of Lemma 11.2</span></summary>
+<div class="derivation"><p>The gradient is bounded. Integrability of <span class="tex">\|\epsilon-Z\|</span> allows differentiation under the expectation. The chain rule gives <span class="tex">\mathbb E[\nabla g(Z_t)^\top(\epsilon-Z)]</span>. Condition on <span class="tex">Z_t</span>. The gradient is then fixed and the conditional expectation of the remaining factor is precisely <span class="tex">v(Z_t,t)</span>. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p>This is the weak form of the continuity equation. When the velocity is regular enough for the corresponding transport problem to have a unique solution, integrating the field reproduces the same marginal distributions. Individual trajectories may differ from the straight training paths. At generation time integrate in reverse, starting from noise.</p>
+<figure class="algorithm" id="algorithm-6"><figcaption><strong>Algorithm 6</strong> A first-order sampler in representation space</figcaption><p><strong>Input</strong> Trained velocity field, number of steps <span class="tex">S</span>, feature normalization statistics and decoder.</p><p><strong>Output</strong> A generated image.</p><ol><li>Draw <span class="tex">z_1</span> from the standard Gaussian with the shape of the feature grid.</li><li><strong>for</strong> <span class="tex">i=S,S-1,\ldots,1</span> <strong>do</strong></li><li class="nested"><span class="tex">t\gets i/S</span>.</li><li class="nested"><span class="tex">z_{t-1/S}\gets z_t-v_\theta(z_t,t)/S</span>.</li><li><strong>end for</strong></li><li>Undo feature normalization on <span class="tex">z_0</span> and pass the result to the decoder.</li></ol></figure>
+<p>The minus sign follows from the direction of time. In the one-dimensional check <span class="tex">z=2</span>, <span class="tex">\epsilon=-1</span>, the straight path has velocity <span class="tex">-3</span>. A reverse step of size <span class="tex">0.1</span> moves from <span class="tex">-1</span> to <span class="tex">-0.7</span>, toward the clean point. This sampler illustrates the integration direction. Accuracy also depends on the learned field and the numerical solver.</p>
+<div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div><pre tabindex="0"><code><span class="keyword">def</span> velocity_loss(model, z, t):
+    <span class="comment"># z: normalized features [batch, sites, channels], t: [batch]</span>
+    noise = torch.randn_like(z)
+    time = t[:, <span class="keyword">None</span>, <span class="keyword">None</span>]
+    noisy = (<span class="number">1</span> - time) * z + time * noise
+    target = noise - z
+    <span class="keyword">return</span> (model(noisy, t) - target).square().mean()</code></pre></div>
+<p>Although both methods use the word flow, <a href="#section-4">Section 4</a> transforms a variational posterior and tracks a density via Jacobians. Here the velocity field generates fresh features. Algorithm 6 can sample without evaluating the feature density.</p>
+<h3>Why width changes the training problem</h3>
+<p>A <span class="tex">16\times16</span> grid with 16 channels has <span class="tex">4{,}096</span> scalar entries. The same grid with 768 channels has <span class="tex">196{,}608</span>. The attention sequence length is unchanged, yet each token has 48 times as many coordinates.</p>
+<p>The <a href="https://rae-dit.github.io/">RAE experiments</a> study model width relative to token width and use a shallow, wide transformer head to predict the velocity. They also shift the training time distribution according to the effective input dimension. For base dimension <span class="tex">n</span> and target dimension <span class="tex">m</span> the time shift is</p>
+<div class="tex">t&#x27;=\frac{\sqrt{m/n}\,t}{1+(\sqrt{m/n}-1)t}.</div>
+<p>For the example above, <span class="tex">t=0.5</span> maps to about <span class="tex">0.874</span>. With our convention, more weight falls on noisier states. The endpoints stay fixed.</p>
+<figure class="illustration" id="noise-schedule" aria-labelledby="noise-schedule-title" hidden><div class="fig-head"><strong id="noise-schedule-title">Same token count, different noise levels</strong></div><div class="plot"></div><figcaption>Keep a 16 × 16 grid and change the number of channels per token. The reference has 16 channels. The diagonal is the identity schedule. The dot shows the shifted time for one base draw.</figcaption></figure>
+<p>Noise in this section has two jobs. Small perturbations during decoder training help the decoder tolerate errors near clean features. The full path to Gaussian noise trains a generator that can start without a face at all.</p></section>
+<section class="chapter" id="section-12"><h2><span>12.</span> Which Experiment Should We Run?</h2>
+<p>Return to the two portraits. Both models earned the same ELBO. We can tell them apart in a single intervention. Encode the smiling portrait repeatedly, then replace its codes with codes from the other portrait. Examine the distribution of decoded expressions. The perfect encoder switches the smile every time. The collapsed model still flips a fair coin.</p>
+<p>In a larger dataset we can make the same kind of controlled comparisons. Change one part of the computation and keep the others fixed.</p>
+<h3>Does the image influence the output?</h3>
+<ul><li>Shuffle latent codes across a batch and compare reconstruction costs. For a CVAE, shuffle within the same condition where possible. Measure rate alongside the cost change using <a href="#section-1">Section 1</a> and <a href="#section-5">Section 5</a>.</li><li>For a hierarchy, shuffle or resample one group at a time while respecting its parents. Compare the effects with its conditional KL from <a href="#section-6">Section 6</a>.</li><li>For discrete tokens, check usage and next-token predictability separately. A full codebook can still encode a repetitive pattern.</li></ul>
+<h3>Is inference the limiting factor?</h3>
+<ul><li>Fix the generative model. Compare the one-sample bound with estimates of the importance-weighted bound across several independent batches. Include uncertainty across batches. A large reproducible improvement motivates a closer look at the posterior.</li><li>At the same evaluation budget, try a flow encoder and inspect the distribution of normalized weights. An apparently stable estimate can still miss a rare mode that every proposal failed to visit.</li></ul>
+<h3>Can we generate the codes the decoder expects?</h3>
+<ul><li>Compare reconstructions, outputs from fresh prior draws and outputs from a fitted second stage using the same decoder. <a href="#section-7">Section 7</a> isolates prior mismatch.</li><li>For a discrete tokenizer, evaluate perceptual quality and the transformer&#x27;s held-out index cross-entropy. <a href="#section-9">Section 9</a> explains why a sharper reconstruction can change the task faced by the prior.</li><li>For a continuous tokenizer, compare reconstruction quality, sensitivity to small feature perturbations and independent samples at matched generator cost. <a href="#section-10">Section 10</a> and <a href="#section-11">Section 11</a> give two ways to use pretrained features.</li></ul>
+<h3>Which quantities are comparable?</h3>
+<p>An ordinary VAE, a hierarchical VAE and a VAE with posterior flows can all optimize lower bounds on the same image log likelihood when they use the same observation model. IWAE changes the bound. A CVAE conditions on additional information. Changing <span class="tex">\beta</span> changes the price assigned to the rate. A token prior scores indices, and a velocity loss measures a regression error in feature space. Before comparing two numbers, write down <strong>what random variable was scored, what information was given and which distribution supplied the sample</strong>.</p>
+<p><a href="/teaching/vae/">Return to the first lecture</a> or <a href="#same-elbo">revisit the two portraits</a>.</p></section>
+  </article>
+</div>
+{% endraw %}

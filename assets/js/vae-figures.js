@@ -382,6 +382,12 @@
     });
   }
 
+  // The second lecture reuses the same SVG primitives, controls and motion rules.
+  if (document.getElementById('same-elbo')) {
+    window.lecturePlots = {setup, curve, accent, axis, ink, paper, seq, fmt, line, dot,
+      path, label, bar, dashed, halo, round, normal};
+    return;
+  }
   inverseSampling();
   decoderNoise();
   logBias();

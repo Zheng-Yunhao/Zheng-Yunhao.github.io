@@ -17,13 +17,16 @@
   <link rel="stylesheet" href="{{ base_path }}/assets/css/sections.css">
   {% endunless %}
   {% if page.lecture or page.url == "/teaching/" %}
-  <link rel="stylesheet" href="{{ base_path }}/assets/css/teaching.css?v=3">
+  <link rel="stylesheet" href="{{ base_path }}/assets/css/teaching.css?v=4">
   {% endif %}
   {% if page.lecture %}
   <link rel="stylesheet" href="{{ base_path }}/assets/vendor/katex/katex.min.css">
   <script defer src="{{ base_path }}/assets/vendor/katex/katex.min.js"></script>
   <link rel="stylesheet" href="{{ base_path }}/assets/css/vae-figures.css">
-  <script defer src="{{ base_path }}/assets/js/vae-figures.js"></script>
+  <script defer src="{{ base_path }}/assets/js/vae-figures.js?v=2"></script>
+  {% if page.advanced_vae %}
+  <script defer src="{{ base_path }}/assets/js/beyond-vae.js"></script>
+  {% endif %}
   <script defer src="{{ base_path }}/assets/js/lecture.js"></script>
   {% endif %}
 </head>
@@ -52,7 +55,11 @@
           <h1>{{ page.title }}</h1>
           <p>{{ site.name }} <span>·</span> {{ person.employer }}</p>
         </div>
+        {% if page.advanced_vae %}
+        <img src="{{ base_path }}/images/beyond-vae.svg" width="430" height="184" alt="Rate and distortion, a continuous transformation and a discrete codebook.">
+        {% else %}
         <img src="{{ base_path }}/images/vae.svg" width="430" height="184" alt="Encoder, latent distribution and decoder">
+        {% endif %}
       </div>
     </div>
     {% else %}

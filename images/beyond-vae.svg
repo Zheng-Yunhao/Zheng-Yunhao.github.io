@@ -1,0 +1,28 @@
+<svg viewBox="0 0 430 184" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#4283bb" stop-opacity=".48"/><stop offset="1" stop-color="#83badc" stop-opacity=".09"/>
+    </linearGradient>
+    <path id="arc" d="M164 64 Q216 -15 266 64" stroke="#5288b6" stroke-width="1.4"/>
+    <circle id="code" r="5" fill="#366d9f" stroke="#eaf5ff" stroke-width="1.3"/>
+  </defs>
+  <path stroke="#668bad" stroke-width="1.5" d="M12 24V131H124"/>
+  <path fill="url(#wash)" stroke="none" d="M13 31 C43 104 61 114 119 122V130H13Z"/>
+  <path stroke="#386da3" stroke-width="2.6" d="M13 31 C43 104 61 114 119 122"/>
+  <path stroke="#467d9b" stroke-width="1.5" stroke-dasharray="4 4" d="M18 62L97 131"/>
+  <use href="#code" x="47" y="88"/>
+  <path fill="url(#wash)" d="M164 64 Q216 -15 266 64V134Q216 55 164 134Z"/>
+  <use href="#arc"/><use href="#arc" y="14"/><use href="#arc" y="28"/><use href="#arc" y="42"/><use href="#arc" y="56"/><use href="#arc" y="70"/>
+  <path stroke="#5288b6" stroke-width="1.4" d="M164 64v70M181 42v70M198 29v70M215 24.5v70M232 29v70M249 42v70M266 64v70"/>
+  <use href="#code" x="198" y="57"/><use href="#code" x="232" y="85"/>
+  <g stroke="#5e8fbb" stroke-width="1.4">
+    <path fill="url(#wash)" d="M307 25H418V133H307Z"/>
+    <path fill="#477aa6" fill-opacity=".19" d="M338 71L359 55L388 76L369 102L341 99Z"/>
+    <path d="M307 65L338 71M359 55L367 25M388 76L418 71M369 102L390 133M341 99L319 133"/>
+  </g>
+  <use href="#code" x="329" y="47"/><use href="#code" x="387" y="48"/><use href="#code" x="357" y="77"/>
+  <use href="#code" x="322" y="95"/><use href="#code" x="396" y="99"/><use href="#code" x="352" y="118"/>
+  <g font-family="Georgia,serif" font-size="17" text-anchor="middle" fill="#3e658c">
+    <text x="68" y="171">Rate</text><text x="215" y="171">Flow</text><text x="362" y="171">Codebook</text>
+  </g>
+</svg>

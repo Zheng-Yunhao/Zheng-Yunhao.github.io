@@ -1,5 +1,8 @@
 .courses { padding-block: 45px 80px }
 .course, .lecture-head .wrap { display: grid; align-items: center; grid-template-columns: 1.32fr 1fr; gap: 7%; padding-block: 24px }
+.course + .course { margin-top: 24px; padding-top: 44px; border-top: 1px solid var(--line) }
+#quantize .plot { position: relative }
+#quantize [data-pad] { top: 15px; left: 50% }
 .course h3 { font: 37px/1.2 var(--serif); margin-bottom: 17px }
 .course p + p { margin-top: 12px }
 .course .tool-links { margin-top: 26px }
@@ -92,6 +95,10 @@ div.tex { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 6px 0;
   .derivation { padding-inline: 14px }
   div.tex { font-size: .94em }
   .notes code { font-size: 13px }
+}
+@media screen and (max-width: 380px) {
+  .notes:has(#same-elbo) div.tex { font-size: .875em }
+  .notes:has(#same-elbo) .result > div.tex { max-width: none; margin-inline: -12px }
 }
 @media print {
   @page { margin: 18mm 15mm }

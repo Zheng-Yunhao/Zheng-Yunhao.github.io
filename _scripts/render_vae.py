@@ -1,4 +1,4 @@
-"""Run python3 _scripts/render_vae.py after editing _pages/VAE_Tutorial.md."""
+"""Run python3 _scripts/render_vae.py to rebuild both VAE lectures from their Markdown sources."""
 from pathlib import Path
 import re
 from html import escape
@@ -7,15 +7,12 @@ import tokenize
 import keyword
 
 pages = Path(__file__).resolve().parents[1] / '_pages'
-source = (pages / 'VAE_Tutorial.md').read_text(encoding='utf8').strip()
-title, rest = source.split('\n', 1)
-assert title.startswith('# ')
+results = set()
+
 
 def math(tex, display=False):
     tag = 'div' if display else 'span'
     return f'<{tag} class="tex">{escape(tex.strip())}</{tag}>'
-
-results = set(re.findall(r'^\*\*((?:Theorem|Lemma|Corollary) \d+\.\d+)',source,re.M))
 
 def local_result(match):
     label, number = match.groups()
@@ -29,7 +26,7 @@ def inline(text):
             parts[i] = math(part[1:-1])
             continue
         part = escape(part)
-        part = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'<a href="\2">\1</a>', part)
+        part = re.sub(r'\[([^\]]+)\]\(((?:https?://|/|#)[^)]+)\)', r'<a href="\2">\1</a>', part)
         part = re.sub(r'`([^`]+)`', r'<code>\1</code>', part)
         part = re.sub(r'\b(Section (\d+))\b', r'<a href="#section-\2">\1</a>', part)
         part = re.sub(r'\b((?:Theorem|Lemma|Corollary) (\d+\.\d+))\b', local_result, part)
@@ -126,23 +123,31 @@ def chapter(md):
 {body(after)}''')
     return '\n'.join(output)
 
-toc, sections = [], []
-chapters = re.split(r'^## (\d+)\. (.+)\n',rest,flags=re.M)
-assert not chapters[0].strip()
-for number, name, md in zip(*[iter(chapters[1:])]*3):
-    anchor = 'section-'+number
-    toc.append(f'<a href="#{anchor}"><span>{int(number):02}</span>{escape(name)}</a>')
-    sections.append(f'<section class="chapter" id="{anchor}"><h2><span>{number}.</span> {escape(name)}</h2>\n{chapter(md)}</section>')
+def render(filename, slug, excerpt, extra=''):
+    source = (pages / filename).read_text(encoding='utf8').strip()
+    title, rest = source.split('\n', 1)
+    assert title.startswith('# ')
+    title = title[2:]
+    results.clear()
+    results.update(re.findall(r'^\*\*((?:Theorem|Lemma|Corollary) \d+\.\d+)',source,re.M))
+    toc, sections = [], []
+    chapters = re.split(r'^## (\d+)\. (.+)\n',rest,flags=re.M)
+    assert not chapters[0].strip()
+    for number, name, md in zip(*[iter(chapters[1:])]*3):
+        assert int(number) == len(sections)+1
+        anchor = 'section-'+number
+        toc.append(f'<a href="#{anchor}"><span>{int(number):02}</span>{escape(name)}</a>')
+        sections.append(f'<section class="chapter" id="{anchor}"><h2><span>{number}.</span> {escape(name)}</h2>\n{chapter(md)}</section>')
 
-markup = '''---
+    markup = '''---
 layout: profile
-title: "Variational Autoencoder"
-permalink: /teaching/vae/
-lecture: true
-excerpt: "From probability distributions to the Gaussian VAE, with proofs and PyTorch examples."
+title: "'''+title+'''"
+permalink: /teaching/'''+slug+'''/
+lecture: true'''+extra+'''
+excerpt: "'''+excerpt+'''"
 ---
 {% raw %}
-<!-- Generated from VAE_Tutorial.md by _scripts/render_vae.py -->
+<!-- Generated from '''+filename+''' by _scripts/render_vae.py -->
 <div class="wrap reader">
   <aside class="guide" aria-label="Lecture navigation">
     <details class="contents" open>
@@ -160,8 +165,16 @@ excerpt: "From probability distributions to the Gaussian VAE, with proofs and Py
 </div>
 {% endraw %}
 '''
-assert markup.count('class="proof"') == source.count('*Proof.*') == source.count(r'$\square$')
-assert markup.count('class="tex"') == (source.count('$')-source.count('$$'))//2
-assert markup.count('class="algorithm"') == source.count('```algorithm')
-assert markup.count('<pre ') == source.count('```python')
-(pages / 'vae.html').write_text(markup, encoding='utf8')
+    assert markup.count('class="illustration"') == source.count('<!-- figure: ')
+    assert markup.count('class="proof"') == source.count('*Proof.*') == source.count(r'$\square$')
+    assert markup.count('class="tex"') == (source.count('$')-source.count('$$'))//2
+    assert markup.count('class="algorithm"') == source.count('```algorithm')
+    assert markup.count('<pre ') == source.count('```python')
+    (pages / (slug + '.html')).write_text(markup, encoding='utf8')
+
+
+render('VAE_Tutorial.md', 'vae',
+       'From probability distributions to the Gaussian VAE, with proofs and PyTorch examples.')
+render('Beyond_VAE.md', 'beyond-vae',
+       'From rate and distortion to importance weighting, flows, hierarchical VAEs, discrete codes and representation autoencoders.',
+       '\nadvanced_vae: true')
