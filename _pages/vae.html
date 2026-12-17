@@ -227,7 +227,7 @@ m=p_\theta(x)=\mathbb E_{p(z)}[h(Z)].</div>
 </details>
 </section>
 <p>A prior draw may generate a realistic photograph and still give a very small likelihood for <strong>this particular photograph</strong>. If most of the posterior mass lies in a region rarely visited by the prior, a few draws from that region account for most of the integral.</p>
-<p>The formula tells us what matters. Doubling <span class="tex">K</span> halves the relative variance. How large <span class="tex">K</span> needs to be depends on the mismatch between the prior and the posterior.</p>
+<p>The formula tells us what matters. Doubling <span class="tex">K</span> halves the relative variance. How large <span class="tex">K</span> needs to be depends on <strong>the mismatch between the prior and the posterior</strong>.</p>
 <h3>Problem 3. Estimating the gradient</h3>
 <p>To update <span class="tex">\theta</span>, we need a gradient. For a fixed set of prior draws, define</p>
 <div class="tex">\hat\ell_K(\theta)=\log\hat m_K,\qquad
@@ -373,7 +373,7 @@ w_k=\frac{h(Z_k)}{\sum_{j=1}^K h(Z_j)}.</div>
 <p>Equality requires <span class="tex">\pi/q=1</span> almost surely under <span class="tex">q</span>, which proves the claim. <span class="tex">\square</span></p></div>
 </details>
 </section>
-<p>We now have a use for the log bias. With <span class="tex">\theta</span> fixed, making the bound tighter trains the encoder to approximate the posterior. We can evaluate the integrand of <span class="tex">\mathcal L</span> without ever computing <span class="tex">p_\theta(x)</span>.</p>
+<p>We now have a use for the log bias. With <span class="tex">\theta</span> fixed, <strong>making the bound tighter trains the encoder to approximate the posterior</strong>. We can evaluate the integrand of <span class="tex">\mathcal L</span> without ever computing <span class="tex">p_\theta(x)</span>.</p>
 <h3>How does the same objective train both networks?</h3>
 <p>We have seen two expressions for the ELBO. A third follows by factoring the joint density into the prior and the conditional density.</p>
 <section class="result" id="result-8.2">
@@ -520,7 +520,7 @@ D_{\mathrm{KL}}(q_\phi(z\mid x_i)\|p_\theta(z\mid x_i)).</div>
 </details>
 </section>
 <p>The two gradient identities describe the same change in an expectation. In <a href="#result-9.1">Theorem 9.1</a>, we hold a location <span class="tex">z</span> fixed and track how its density changes. In <a href="#result-9.3">Theorem 9.3</a>, we hold the random input <span class="tex">\epsilon</span> fixed and track how its output moves. Both include any explicit dependence of <span class="tex">f_\phi</span> on <span class="tex">\phi</span>.</p>
-<p><a href="#result-2.1">Theorem 2.1</a> only guaranteed a measurable transformation. Here we also need a transformation through which we can differentiate. For a Gaussian encoder, the second construction is particularly simple. We can then use ordinary backpropagation through the decoder and the sampled <span class="tex">z</span>.</p></section>
+<p><a href="#result-2.1">Theorem 2.1</a> only guaranteed a measurable transformation. Here we also need <strong>a transformation through which we can differentiate</strong>. For a Gaussian encoder, the second construction is particularly simple. We can then use ordinary backpropagation through the decoder and the sampled <span class="tex">z</span>.</p></section>
 <section class="chapter" id="section-10"><h2><span>10.</span> The Gaussian VAE</h2>
 <p>Let the encoder return two vectors, <span class="tex">\mu=\mu_\phi(x)</span> and <span class="tex">v=v_\phi(x)</span>, where <span class="tex">v_j=\log\sigma_j^2</span>. Each component of <span class="tex">v</span> can take any real value. We choose</p>
 <div class="tex">q_\phi(z\mid x)=\mathcal N\!\left(\mu,\operatorname{diag}(e^v)\right).</div>
@@ -567,7 +567,7 @@ D_{\mathrm{KL}}(q_\phi(z\mid x_i)\|p_\theta(z\mid x_i)).</div>
 &amp;\quad+\frac12\sum_{j=1}^d(\mu_j^2+e^{v_j}-1-v_j)
 +\frac D2\log(2\pi\sigma_x^2).
 \end{aligned}</div>
-<p>Replacing the expectation by one fresh draw gives an unbiased estimate of the negative ELBO and, under the conditions of <a href="#result-9.3">Theorem 9.3</a>, an unbiased stochastic gradient of that objective.</p>
+<p>Replacing the expectation by one fresh draw gives <strong>an unbiased estimate of the negative ELBO</strong> and, under the conditions of <a href="#result-9.3">Theorem 9.3</a>, an unbiased stochastic gradient of that objective.</p>
 <details class="proof" id="proof-10.3">
 <summary>Proof <span class="sr">of Theorem 10.3</span></summary>
 <div class="derivation"><p>Taking the negative logarithm of the conditional Gaussian density yields</p>
@@ -583,7 +583,7 @@ D_{\mathrm{KL}}(q_\phi(z\mid x_i)\|p_\theta(z\mid x_i)).</div>
 =\frac12 a_j e^{v_j/2}\epsilon_j+\frac12(e^{v_j}-1).</div>
 <p>Indeed, <span class="tex">\partial z_j/\partial\mu_j=1</span> and <span class="tex">\partial z_j/\partial v_j=e^{v_j/2}\epsilon_j/2</span>. Both encoder outputs receive a reconstruction gradient. Treating <span class="tex">z</span> as a constant would drop both terms containing <span class="tex">a_j</span>.</p></section>
 <section class="chapter" id="section-11"><h2><span>11.</span> Training and Sampling</h2>
-<p>For a minibatch of <span class="tex">B</span> images, we average the losses over images. We sum the squared errors over pixels and the KL terms over latent coordinates. The following PyTorch code uses one latent draw per image. The encoder returns two tensors of shape <span class="tex">(B,d)</span>, and the decoder returns a tensor with the same shape as the input images.</p>
+<p>For a minibatch of <span class="tex">B</span> images, we average the losses over images. <strong>We sum the squared errors over pixels and the KL terms over latent coordinates.</strong> The following PyTorch code uses one latent draw per image. The encoder returns two tensors of shape <span class="tex">(B,d)</span>, and the decoder returns a tensor with the same shape as the input images.</p>
 <div class="snippet"><div>Python · PyTorch<button hidden type="button">Copy code</button></div><pre tabindex="0"><code><span class="keyword">import</span> torch
 
 <span class="keyword">def</span> vae_loss(x, encoder, decoder, sigma_x):
@@ -652,7 +652,7 @@ C_K=\frac1K\sum_k\log W_k.</div>
 =\mathbb E_{q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]
 -D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p(z)\big).</div>
 <p>The second expression contains the two quantities we found difficult to evaluate, <span class="tex">p_\theta(x)</span> and <span class="tex">p_\theta(z\mid x)</span>. In the third expression, both have disappeared. This is why we can train the model.</p>
-<p>The name <strong>variational autoencoder</strong> now makes sense. During training, the encoder maps an image to a distribution over latent codes and the decoder reconstructs the image from a sampled code. This gives the autoencoder structure. We learn the encoder by optimizing over a family of approximate posteriors. This is the variational part.</p>
+<p>The name <strong>variational autoencoder</strong> now makes sense. During training, the encoder maps an image to a distribution over latent codes and the decoder reconstructs the image from a sampled code. This gives the autoencoder structure. <strong>We learn the encoder by optimizing over a family of approximate posteriors.</strong> This is the variational part.</p>
 <h3>Further reading</h3>
 <ul><li>Olav Kallenberg (2021). <a href="https://doi.org/10.1007/978-3-030-61871-1">Foundations of Modern Probability</a>, 3rd ed., Lemma 4.22. <a href="#result-2.1">Theorem 2.1</a> is the special case with a single target distribution.</li><li>Olivier Cappé, Eric Moulines and Tobias Rydén (2005). <a href="https://people.bordeaux.inria.fr/pierre.delmoral/hmm-cappe-moulines-ryden.pdf">Inference in Hidden Markov Models</a>, Chapter 5. See the discussion of Fisher&#x27;s identity for latent variable models.</li><li>Diederik P. Kingma and Max Welling (2014). <a href="https://arxiv.org/abs/1312.6114">Auto-Encoding Variational Bayes</a>, Sections 2.2–2.4 and Appendix B. These sections derive the stochastic variational objective, the reparameterization trick and the Gaussian KL.</li><li>Yuri Burda, Roger Grosse and Ruslan Salakhutdinov (2016). <a href="https://arxiv.org/abs/1509.00519">Importance Weighted Autoencoders</a>, <a href="#section-3">Section 3</a>. The expected value of <span class="tex">B_K</span> in <a href="#result-12.1">Lemma 12.1</a> is the importance-weighted bound.</li></ul></section>
   </article>

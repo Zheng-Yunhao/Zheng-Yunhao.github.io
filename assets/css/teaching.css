@@ -49,12 +49,13 @@ details[open] > summary::before { transform: translateY(-2px) rotate(45deg) }
 .proof summary:hover { text-decoration: underline; text-underline-offset: 4px }
 .derivation { padding: 1px 24px; background: var(--paper) }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.notes strong { font-weight: 700 }
+/* Inline math follows the text baseline and KaTeX line breaks. Only displays may scroll. */
 .tex { color: var(--heading) }
 .tex .katex { font-size: 1.04em; text-align: initial }
 .tex svg { stroke: none; fill: currentColor; stroke-width: 0 }
 div.tex { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 6px 0; scrollbar-width: thin; font-size: 1.04em; text-align: center }
 .tex .katex-display { margin: 0; min-width: min-content; font-size: calc(1em * var(--fit,1)) }
-span.tex { display: inline-block; max-width: 100%; vertical-align: bottom; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap }
 .snippet { background: #182b40; color: #e4effb; border-radius: 6px; margin-block: 20px }
 .snippet > div { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px; border-bottom: 1px solid #38506a; color: #bfd6ee; font: 14px Arial,sans-serif }
 .snippet button { color: #c7e3ff }

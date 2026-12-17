@@ -351,7 +351,7 @@ The last integral is $\chi^2(\pi\|p)$. $\square$
 
 A prior draw may generate a realistic photograph and still give a very small likelihood for **this particular photograph**. If most of the posterior mass lies in a region rarely visited by the prior, a few draws from that region account for most of the integral.
 
-The formula tells us what matters. Doubling $K$ halves the relative variance. How large $K$ needs to be depends on the mismatch between the prior and the posterior.
+The formula tells us what matters. Doubling $K$ halves the relative variance. How large $K$ needs to be depends on **the mismatch between the prior and the posterior**.
 
 ### Problem 3. Estimating the gradient
 
@@ -583,7 +583,7 @@ $$
 
 Equality requires $\pi/q=1$ almost surely under $q$, which proves the claim. $\square$
 
-We now have a use for the log bias. With $\theta$ fixed, making the bound tighter trains the encoder to approximate the posterior. We can evaluate the integrand of $\mathcal L$ without ever computing $p_\theta(x)$.
+We now have a use for the log bias. With $\theta$ fixed, **making the bound tighter trains the encoder to approximate the posterior**. We can evaluate the integrand of $\mathcal L$ without ever computing $p_\theta(x)$.
 
 ### How does the same objective train both networks?
 
@@ -810,7 +810,7 @@ Stacking the components and averaging over $r$ proves the formula. $\square$
 
 The two gradient identities describe the same change in an expectation. In Theorem 9.1, we hold a location $z$ fixed and track how its density changes. In Theorem 9.3, we hold the random input $\epsilon$ fixed and track how its output moves. Both include any explicit dependence of $f_\phi$ on $\phi$.
 
-Theorem 2.1 only guaranteed a measurable transformation. Here we also need a transformation through which we can differentiate. For a Gaussian encoder, the second construction is particularly simple. We can then use ordinary backpropagation through the decoder and the sampled $z$.
+Theorem 2.1 only guaranteed a measurable transformation. Here we also need **a transformation through which we can differentiate**. For a Gaussian encoder, the second construction is particularly simple. We can then use ordinary backpropagation through the decoder and the sampled $z$.
 
 ## 10. The Gaussian VAE
 
@@ -877,7 +877,7 @@ $$
 \end{aligned}
 $$
 
-Replacing the expectation by one fresh draw gives an unbiased estimate of the negative ELBO and, under the conditions of Theorem 9.3, an unbiased stochastic gradient of that objective.
+Replacing the expectation by one fresh draw gives **an unbiased estimate of the negative ELBO** and, under the conditions of Theorem 9.3, an unbiased stochastic gradient of that objective.
 
 *Proof.* Taking the negative logarithm of the conditional Gaussian density yields
 
@@ -902,7 +902,7 @@ Indeed, $\partial z_j/\partial\mu_j=1$ and $\partial z_j/\partial v_j=e^{v_j/2}\
 
 ## 11. Training and Sampling
 
-For a minibatch of $B$ images, we average the losses over images. We sum the squared errors over pixels and the KL terms over latent coordinates. The following PyTorch code uses one latent draw per image. The encoder returns two tensors of shape $(B,d)$, and the decoder returns a tensor with the same shape as the input images.
+For a minibatch of $B$ images, we average the losses over images. **We sum the squared errors over pixels and the KL terms over latent coordinates.** The following PyTorch code uses one latent draw per image. The encoder returns two tensors of shape $(B,d)$, and the decoder returns a tensor with the same shape as the input images.
 
 ```python
 import torch
@@ -1011,7 +1011,7 @@ $$
 
 The second expression contains the two quantities we found difficult to evaluate, $p_\theta(x)$ and $p_\theta(z\mid x)$. In the third expression, both have disappeared. This is why we can train the model.
 
-The name **variational autoencoder** now makes sense. During training, the encoder maps an image to a distribution over latent codes and the decoder reconstructs the image from a sampled code. This gives the autoencoder structure. We learn the encoder by optimizing over a family of approximate posteriors. This is the variational part.
+The name **variational autoencoder** now makes sense. During training, the encoder maps an image to a distribution over latent codes and the decoder reconstructs the image from a sampled code. This gives the autoencoder structure. **We learn the encoder by optimizing over a family of approximate posteriors.** This is the variational part.
 
 ### Further reading
 
