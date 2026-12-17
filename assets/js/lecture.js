@@ -52,20 +52,52 @@
       setTimeout(()=>button.textContent='Copy code',1800);
     });
   }
+  // KaTeX can split a base after any binary operator, even inside a norm.
+  // Keep those bases together until the author's explicit \allowbreak.
+  function groupTerms(line) {
+    let term;
+    for (const base of [...line.children]) {
+      if (!term) {
+        term = document.createElement('span');
+        line.append(term);
+      }
+      term.append(base);
+      if (base.querySelector(':scope > .allowbreak')) term = null;
+    }
+    line.classList.add('terms');
+  }
   if (window.katex) {
     for (const el of all('.tex')) {
-      katex.render(el.textContent, el, {displayMode:el.tagName==='DIV',throwOnError:false,trust:false});
+      const tex = el.textContent;
+      const displayMode = el.tagName === 'DIV';
+      katex.render(tex, el, {displayMode,throwOnError:false,trust:false});
+      if (displayMode && tex.includes('\\allowbreak')) {
+        const line = el.querySelector('.katex-html');
+        if (line) groupTerms(line);
+      }
+      if (tex === '\\square' && el.closest('.derivation')) el.classList.add('qed');
     }
   }
-  // Scale moderately long expressions. Keep larger derivations scrollable.
+  // Prefer one line at near-normal size, then wrap before scaling long terms.
   const displays = all('div.tex');
   function fit() {
     const visible = displays.filter(el=>el.clientWidth);
     visible.forEach(el=>el.style.removeProperty('--fit'));
-    const scale = visible.map(el=>Math.min(1,el.clientWidth/el.scrollWidth));
+    const scale = visible.map(el=>{
+      const terms = el.querySelector('.terms');
+      const width = el.clientWidth;
+      if (terms) {
+        const total = [...terms.children].reduce((sum,t)=>sum+t.getBoundingClientRect().width,0);
+        if (total * .88 <= width) return width / total;
+      }
+      return width / el.scrollWidth;
+    });
     visible.forEach((el,i)=>{
-      if (scale[i]<1) el.style.setProperty('--fit', Math.max(.82,scale[i]-.01));
-      if (scale[i]<.83) {
+      if (scale[i]<1) el.style.setProperty('--fit', Math.max(.82,scale[i]-.02));
+    });
+    const overflow = visible.map(el=>el.scrollWidth > el.clientWidth);
+    visible.forEach((el,i)=>{
+      if (overflow[i]) {
         el.tabIndex=0;
         el.setAttribute('aria-label','Scrollable equation');
       } else {

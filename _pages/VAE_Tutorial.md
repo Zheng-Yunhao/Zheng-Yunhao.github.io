@@ -39,7 +39,7 @@ A deterministic algorithm given the same input always returns the same output. T
 **Theorem 2.1 (Randomization lemma).** Let $P_0$ be a probability measure on a standard Borel space $\mathcal X$. There exists a measurable map $G:[0,1]\to\mathcal X$ such that
 
 $$
-U\sim\mathcal U(0,1)\quad\Longrightarrow\quad G(U)\sim P_0.
+U\sim\mathcal U(0,1)\allowbreak\quad\Longrightarrow\quad G(U)\sim P_0.
 $$
 
 *Proof.* We first consider a distribution $\nu$ on $[0,1]$. Let $F(t)=\nu([0,t])$. We want the event $Q(U)\le t$ to have probability $F(t)$. We already know an event with exactly this probability, namely $U\le F(t)$.
@@ -53,7 +53,7 @@ $$
 This set is nonempty since $F(1)=1$. If $u\le F(t)$, then $t$ belongs to the set, so $Q(u)\le t$. Conversely, by monotonicity and right continuity, $F(Q(u))\ge u$. Indeed, we can take a sequence in the set decreasing to its infimum. Thus $Q(u)\le t$ implies $u\le F(t)$. It follows that
 
 $$
-\Pr(Q(U)\le t)=\Pr(U\le F(t))=F(t).
+\Pr(Q(U)\le t)\allowbreak=\Pr(U\le F(t))=F(t).
 $$
 
 Hence $Q(U)\sim\nu$. The function $Q$ is measurable since it is monotone. We can define its endpoint values arbitrarily, as $U$ hits either endpoint with probability zero.
@@ -63,7 +63,7 @@ For the general case, use the equivalent definition of a standard Borel space. T
 Take $\nu$ to be the distribution of $b(X)$ for $X\sim P_0$. Then $Q(U)\in B$ almost surely. Define $G(u)=b^{-1}(Q(u))$ whenever $Q(u)\in B$ and set $G(u)$ to a fixed point of $\mathcal X$ otherwise. For any measurable $A\subseteq\mathcal X$,
 
 $$
-\Pr(G(U)\in A)=\nu(b(A))=P_0(A).
+\Pr(G(U)\in A)\allowbreak=\nu(b(A))=P_0(A).
 $$
 
 This proves the claim. $\square$
@@ -77,17 +77,15 @@ The construction also works when $F$ has jumps. A jump of size $a$ assigns an in
 **Corollary 2.2 (Gaussian source).** For any integer $d\ge1$, there exists a measurable map $G^*:\mathbb R^d\to\mathcal X$ such that
 
 $$
-Z\sim\mathcal N(0,I_d)\quad\Longrightarrow\quad G^*(Z)\sim P_0.
+Z\sim\mathcal N(0,I_d)\allowbreak\quad\Longrightarrow\quad G^*(Z)\sim P_0.
 $$
 
 *Proof.* Let $\Phi$ be the standard normal distribution function. Since $Z_1\sim\mathcal N(0,1)$, for $0<u<1$ we have
 
 $$
-\begin{aligned}
 \Pr(\Phi(Z_1)\le u)
-&=\Pr(Z_1\le\Phi^{-1}(u))\\
-&=\Phi(\Phi^{-1}(u))=u.
-\end{aligned}
+\allowbreak=\Pr(Z_1\le\Phi^{-1}(u))
+\allowbreak=\Phi(\Phi^{-1}(u))=u.
 $$
 
 Hence $\Phi(Z_1)\sim\mathcal U(0,1)$. Taking $G^*(z)=G(\Phi(z_1))$ in Theorem 2.1 gives the desired result. $\square$
@@ -110,8 +108,8 @@ In other words, the probability of generating an image in a measurable set $A$ i
 
 $$
 P_\theta(A)
-=\Pr(G_\theta(Z)\in A)
-=\int_{\{z\,:\,G_\theta(z)\in A\}}p(z)\,\mathrm dz.
+\allowbreak=\Pr(G_\theta(Z)\in A)
+\allowbreak=\int_{\{z\,:\,G_\theta(z)\in A\}}p(z)\,\mathrm dz.
 $$
 
 Learning the generator means choosing $\theta$ so that this distribution is close to $P_0$.
@@ -130,18 +128,16 @@ Given a trained model, a sampler is enough to generate images. To train it, we c
 
 $$
 \arg\min_\theta D_{\mathrm{KL}}(P_0\|P_\theta)
-=\arg\max_\theta\mathbb E_{X\sim P_0}[\log p_\theta(X)].
+\allowbreak=\arg\max_\theta\mathbb E_{X\sim P_0}[\log p_\theta(X)].
 $$
 
 *Proof.* By the definition of the Kullback–Leibler (KL) divergence,
 
 $$
-\begin{aligned}
 D_{\mathrm{KL}}(P_0\|P_\theta)
-&=\mathbb E_{X\sim P_0}\left[\log\frac{p_0(X)}{p_\theta(X)}\right]\\
-&=\mathbb E_{X\sim P_0}[\log p_0(X)]
-  -\mathbb E_{X\sim P_0}[\log p_\theta(X)].
-\end{aligned}
+\allowbreak=\mathbb E_{X\sim P_0}\left[\log\frac{p_0(X)}{p_\theta(X)}\right]
+\allowbreak=\mathbb E_{X\sim P_0}[\log p_0(X)]
+\allowbreak-\mathbb E_{X\sim P_0}[\log p_\theta(X)].
 $$
 
 The first term is constant in $\theta$. Removing it and changing the sign gives the result. $\square$
@@ -182,15 +178,15 @@ A point mass conditional on $z$ can still give a continuous marginal. For instan
 Take a point $z_0$ in one small cube. For any $z$ in the same cube,
 
 $$
-\|G(z)-G(z_0)\|\le L\|z-z_0\|
-\le\frac{2LR\sqrt d}{n}.
+\|G(z)-G(z_0)\|\allowbreak\le L\|z-z_0\|
+\allowbreak\le\frac{2LR\sqrt d}{n}.
 $$
 
 Thus the image of each small cube fits inside a $D$-dimensional cube of side length $4LR\sqrt d/n$. The total volume of this cover is at most
 
 $$
 n^d\left(\frac{4LR\sqrt d}{n}\right)^D
-=(4LR\sqrt d)^D n^{d-D}\longrightarrow0.
+\allowbreak=(4LR\sqrt d)^D n^{d-D}\longrightarrow0.
 $$
 
 Hence the image of $[-R,R]^d$ has zero volume. Taking the countable union over positive integers $R$ gives the same result for $G(\mathbb R^d)$. Each image of a closed bounded cube is compact, so the union is measurable.
@@ -218,16 +214,14 @@ $$
 Equivalently, we specify a prior and a conditional distribution,
 
 $$
-\begin{aligned}
-Z&\sim\mathcal N(0,I_d),\\
-X\mid Z=z&\sim\mathcal N(G_\theta(z),\sigma_x^2 I_D).
-\end{aligned}
+Z\sim\mathcal N(0,I_d),
+\allowbreak\qquad X\mid Z=z\sim\mathcal N(G_\theta(z),\sigma_x^2 I_D).
 $$
 
 We fix $\sigma_x$ throughout this note. The network takes $z$ as input and returns the conditional mean $G_\theta(z)$. We call the network the **decoder**. The weights $\theta$ are shared across all images. The mean $G_\theta(z)$ depends on the particular draw of $z$. For a given $z$, we can both draw an image and evaluate its conditional density,
 
 $$
-p_\theta(x\mid z)=
+p_\theta(x\mid z)\allowbreak=
 (2\pi\sigma_x^2)^{-D/2}
 \exp\left(-\frac{\|x-G_\theta(z)\|^2}{2\sigma_x^2}\right).
 $$
@@ -235,11 +229,9 @@ $$
 The joint density is $p_\theta(x,z)=p_\theta(x\mid z)p(z)$. Since we only observe $x$, we integrate out $z$ to obtain the **marginal likelihood**,
 
 $$
-\begin{aligned}
 p_\theta(x)
-&=\int p_\theta(x\mid z)p(z)\,\mathrm dz\\
-&=\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)].
-\end{aligned}
+\allowbreak=\int p_\theta(x\mid z)p(z)\,\mathrm dz
+\allowbreak=\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)].
 $$
 
 This is a mixture of Gaussian densities. It is positive everywhere, and its integral over $x$ is one. Indeed, integrating first over $x$ gives $\int 1\cdot p(z)\,\mathrm dz=1$.
@@ -278,7 +270,7 @@ $$
 $$
 \mathbb E\!\left[
 \log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)
-\right]\le\log p_\theta(x).
+\right]\allowbreak\le\log p_\theta(x).
 $$
 
 Equality holds exactly when the sample average equals $p_\theta(x)$ almost surely.
@@ -286,11 +278,9 @@ Equality holds exactly when the sample average equals $p_\theta(x)$ almost surel
 *Proof.* Linearity of expectation gives
 
 $$
-\begin{aligned}
 \mathbb E\!\left[\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right]
-&=\frac1K\sum_{k=1}^K\mathbb E_{Z_k\sim p(z)}[p_\theta(x\mid Z_k)]\\
-&=p_\theta(x).
-\end{aligned}
+\allowbreak=\frac1K\sum_{k=1}^K\mathbb E_{Z_k\sim p(z)}[p_\theta(x\mid Z_k)]
+\allowbreak=p_\theta(x).
 $$
 
 The strong law of large numbers applies because the summands are independent, identically distributed, nonnegative and have finite mean.
@@ -298,15 +288,13 @@ The strong law of large numbers applies because the summands are independent, id
 For $t>0$, the derivative of $t-1-\log t$ is $1-1/t$. The minimum is zero and occurs only at $t=1$. Apply $\log t\le t-1$ to the ratio of the sample average to the true marginal likelihood,
 
 $$
-\begin{aligned}
-&\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)\right]
--\log p_\theta(x)\\
-&\quad=\mathbb E\!\left[
+\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)\right]
+\allowbreak-\log p_\theta(x)
+\allowbreak=\mathbb E\!\left[
 \log\!\left(\frac1K\sum_{k=1}^K
-\frac{p_\theta(x\mid Z_k)}{p_\theta(x)}\right)\right]\\
-&\quad\le \mathbb E\!\left[\frac1K\sum_{k=1}^K
+\frac{p_\theta(x\mid Z_k)}{p_\theta(x)}\right)\right]
+\allowbreak\le \mathbb E\!\left[\frac1K\sum_{k=1}^K
 \frac{p_\theta(x\mid Z_k)}{p_\theta(x)}-1\right]=0.
-\end{aligned}
 $$
 
 Equality requires the ratio inside the logarithm to be one almost surely. $\square$
@@ -316,12 +304,10 @@ Equality requires the ratio inside the logarithm to be one almost surely. $\squa
 How large is the bias? Expand the logarithm of the sample average about $p_\theta(x)$. The linear term has expectation zero by unbiasedness. Keeping the quadratic term gives
 
 $$
-\begin{aligned}
-&\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)\right]\\
-&\quad\approx\log p_\theta(x)
--\frac{\operatorname{Var}\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)}
+\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)\right]
+\allowbreak\approx\log p_\theta(x)
+\allowbreak-\frac{\operatorname{Var}\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)}
 {2\,p_\theta(x)^2}.
-\end{aligned}
 $$
 
 The approximation depends on the relative error. For example, if the absolute relative error is at most $a<1$, Taylor's theorem bounds the absolute remainder for each realization by
@@ -355,7 +341,7 @@ The left side asks how well $z$ explains $x$ relative to an average prior draw. 
 $$
 \frac{\operatorname{Var}\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)}
 {p_\theta(x)^2}
-=\frac1K\chi^2\!\left(p_\theta(z\mid x)\,\|\,p(z)\right).
+\allowbreak=\frac1K\chi^2\!\left(p_\theta(z\mid x)\,\|\,p(z)\right).
 $$
 
 Here the Pearson $\chi^2$ divergence measures variation in the posterior-to-prior density ratio.
@@ -364,19 +350,17 @@ Here the Pearson $\chi^2$ divergence measures variation in the posterior-to-prio
 
 $$
 \operatorname{Var}\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)
-=\frac1K\operatorname{Var}_{Z\sim p(z)}[p_\theta(x\mid Z)].
+\allowbreak=\frac1K\operatorname{Var}_{Z\sim p(z)}[p_\theta(x\mid Z)].
 $$
 
 Divide by $p_\theta(x)^2$. The ratio $p_\theta(x\mid Z)/p_\theta(x)$ has mean one under the prior. Using Bayes' rule,
 
 $$
-\begin{aligned}
 \frac{\operatorname{Var}_{Z\sim p(z)}[p_\theta(x\mid Z)]}{K\,p_\theta(x)^2}
-&=\frac1K\int
-\left(\frac{p_\theta(x\mid z)}{p_\theta(x)}-1\right)^2p(z)\,\mathrm dz\\
-&=\frac1K\int
+\allowbreak=\frac1K\int
+\left(\frac{p_\theta(x\mid z)}{p_\theta(x)}-1\right)^2p(z)\,\mathrm dz
+\allowbreak=\frac1K\int
 \left(\frac{p_\theta(z\mid x)}{p(z)}-1\right)^2p(z)\,\mathrm dz.
-\end{aligned}
 $$
 
 The last integral is precisely the definition of the Pearson $\chi^2$ divergence from the posterior to the prior. $\square$
@@ -392,20 +376,18 @@ To update $\theta$, we need the gradient of the log of the sample average. Hold 
 **Lemma 5.3 (Normalized weights).** Suppose $p_\theta(x\mid z)>0$ is differentiable in $\theta$ and the prior is fixed. Then
 
 $$
-\begin{aligned}
-&\nabla_\theta\log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)\\
-&\quad=\sum_{k=1}^K
+\nabla_\theta\log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)
+\allowbreak=\sum_{k=1}^K
 \underbrace{\frac{p_\theta(x\mid Z_k)}
 {\sum_{j=1}^K p_\theta(x\mid Z_j)}}_{\text{normalized weight}}
 \,\nabla_\theta\log p_\theta(x\mid Z_k).
-\end{aligned}
 $$
 
 *Proof.* Differentiate the logarithm and cancel the two factors of $1/K$,
 
 $$
 \nabla_\theta\log\!\left(\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)\right)
-=\frac{\sum_{k=1}^K\nabla_\theta p_\theta(x\mid Z_k)}
+\allowbreak=\frac{\sum_{k=1}^K\nabla_\theta p_\theta(x\mid Z_k)}
 {\sum_{j=1}^K p_\theta(x\mid Z_j)}.
 $$
 
@@ -413,7 +395,7 @@ For each term in the numerator,
 
 $$
 \nabla_\theta p_\theta(x\mid Z_k)
-=p_\theta(x\mid Z_k)\,\nabla_\theta\log p_\theta(x\mid Z_k).
+\allowbreak=p_\theta(x\mid Z_k)\,\nabla_\theta\log p_\theta(x\mid Z_k).
 $$
 
 Substituting and distributing the denominator across the sum gives the result. $\square$
@@ -432,7 +414,7 @@ Expanding the numerator gives the denominator plus nonnegative cross terms, so t
 
 $$
 \left(\sum_{k=1}^K p_\theta(x\mid Z_k)\right)^2
-\le K\sum_{k=1}^K p_\theta(x\mid Z_k)^2.
+\allowbreak\le K\sum_{k=1}^K p_\theta(x\mid Z_k)^2.
 $$
 
 Thus $1\le\mathrm{ESS}\le K$. If the weight is divided equally among a subset of draws and the rest receive zero, the ESS equals the number of draws in that subset.
@@ -446,27 +428,25 @@ We first study the exact gradient. Throughout the remaining sections, densities 
 **Theorem 6.1 (Fisher's identity).** For a fixed prior $p(z)$ and $p_\theta(x)>0$,
 
 $$
-\boxed{\nabla_\theta\log p_\theta(x)
-=\mathbb E_{Z\sim p_\theta(z\mid x)}
-  [\nabla_\theta\log p_\theta(x\mid Z)]}.
+\nabla_\theta\log p_\theta(x)
+\allowbreak=\mathbb E_{Z\sim p_\theta(z\mid x)}
+  [\nabla_\theta\log p_\theta(x\mid Z)].
 $$
 
 *Proof.* Start with the derivative of the logarithm. The denominator below will be exactly the normalizing constant in Bayes' rule,
 
 $$
-\begin{aligned}
 \nabla_\theta\log p_\theta(x)
-&=\frac{1}{p_\theta(x)}
-  \nabla_\theta\int p_\theta(x\mid z)p(z)\,\mathrm dz\\
-&=\frac{1}{p_\theta(x)}
-  \int p(z)\nabla_\theta p_\theta(x\mid z)\,\mathrm dz\\
-&=\int \frac{p(z)p_\theta(x\mid z)}{p_\theta(x)}
-  \nabla_\theta\log p_\theta(x\mid z)\,\mathrm dz\\
-&=\int p_\theta(z\mid x)\nabla_\theta\log p_\theta(x\mid z)\,\mathrm dz.
-\end{aligned}
+\allowbreak=\frac{1}{p_\theta(x)}
+  \nabla_\theta\int p_\theta(x\mid z)p(z)\,\mathrm dz
+\allowbreak=\frac{1}{p_\theta(x)}
+  \int p(z)\nabla_\theta p_\theta(x\mid z)\,\mathrm dz
+\allowbreak=\int \frac{p(z)p_\theta(x\mid z)}{p_\theta(x)}
+  \nabla_\theta\log p_\theta(x\mid z)\,\mathrm dz
+\allowbreak=\int p_\theta(z\mid x)\nabla_\theta\log p_\theta(x\mid z)\,\mathrm dz.
 $$
 
-The second line uses the fixed prior. The third rewrites the derivative of the conditional density as in Lemma 5.3. The last uses Bayes' rule. $\square$
+The second equality uses the fixed prior. The third rewrites the derivative of the conditional density as in Lemma 5.3. The last uses Bayes' rule. $\square$
 
 A small region around $z$ contributes approximately $p(z)p_\theta(x\mid z)\,\mathrm dz$ to the marginal density. Dividing by $p_\theta(x)$ gives its share of the total. The relative change in the total is the average relative change of its contributions, weighted by these shares.
 
@@ -474,7 +454,7 @@ This explains the normalized weights in Lemma 5.3. Bayes' rule gives
 
 $$
 \frac{p_\theta(x\mid Z_k)}{\sum_{j=1}^K p_\theta(x\mid Z_j)}
-=
+\allowbreak=
 \frac{p_\theta(Z_k\mid x)/p(Z_k)}
 {\sum_{j=1}^K p_\theta(Z_j\mid x)/p(Z_j)}.
 $$
@@ -484,12 +464,10 @@ The common factor $p_\theta(x)$ cancels. By weighting the prior draws this way, 
 This identity is special to the derivative of the log. To see what happens if we average the conditional density itself under the posterior, substitute Bayes' rule and expand the second moment,
 
 $$
-\begin{aligned}
-&\mathbb E_{Z\sim p_\theta(z\mid x)}[p_\theta(x\mid Z)]\\
-&\quad=\frac{\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)^2]}{p_\theta(x)}\\
-&\quad=p_\theta(x)+
-\frac{\operatorname{Var}_{Z\sim p(z)}[p_\theta(x\mid Z)]}{p_\theta(x)}.
-\end{aligned}
+\mathbb E_{Z\sim p_\theta(z\mid x)}[p_\theta(x\mid Z)]
+\allowbreak=\frac{\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)^2]}{p_\theta(x)}
+\allowbreak=p_\theta(x)
+\allowbreak+\frac{\operatorname{Var}_{Z\sim p(z)}[p_\theta(x\mid Z)]}{p_\theta(x)}.
 $$
 
 Simply replacing prior draws by posterior draws in the likelihood estimate would generally overestimate $p_\theta(x)$.
@@ -501,18 +479,16 @@ Simply replacing prior draws by posterior draws in the likelihood estimate would
 $$
 \mathbb E\!\left[
 \frac1K\sum_{k=1}^K\nabla_\theta\log p_\theta(x\mid Z_k)
-\right]=\nabla_\theta\log p_\theta(x).
+\right]\allowbreak=\nabla_\theta\log p_\theta(x).
 $$
 
 Its covariance decreases in inverse proportion to the number of draws,
 
 $$
-\begin{aligned}
-&\operatorname{Cov}\!\left(
-\frac1K\sum_{k=1}^K\nabla_\theta\log p_\theta(x\mid Z_k)\right)\\
-&\quad=\frac1K\operatorname{Cov}_{Z\sim p_\theta(z\mid x)}
+\operatorname{Cov}\!\left(
+\frac1K\sum_{k=1}^K\nabla_\theta\log p_\theta(x\mid Z_k)\right)
+\allowbreak=\frac1K\operatorname{Cov}_{Z\sim p_\theta(z\mid x)}
 \!\left(\nabla_\theta\log p_\theta(x\mid Z)\right).
-\end{aligned}
 $$
 
 *Proof.* Theorem 6.1 gives the desired mean for each summand. Independence makes the cross covariances vanish. The covariance of the average is therefore
@@ -546,14 +522,12 @@ The encoder proposes values of $z$ that are plausible for the observed image. To
 Multiply and divide the integrand by $q_\phi(z\mid x)$ wherever the joint density is positive,
 
 $$
-\begin{aligned}
 p_\theta(x)
-&=\int p_\theta(x,z)\,\mathrm dz\\
-&=\int \frac{p_\theta(x,z)}{q_\phi(z\mid x)}
-                  q_\phi(z\mid x)\,\mathrm dz\\
-&=\mathbb E_{Z\sim q_\phi(z\mid x)}
+\allowbreak=\int p_\theta(x,z)\,\mathrm dz
+\allowbreak=\int \frac{p_\theta(x,z)}{q_\phi(z\mid x)}
+                  q_\phi(z\mid x)\,\mathrm dz
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}
   \left[\frac{p_\theta(x,Z)}{q_\phi(Z\mid x)}\right].
-\end{aligned}
 $$
 
 This change of sampling distribution is **importance sampling**. In general, we can integrate a function by dividing it by a proposal density and averaging the ratio under that proposal, provided the proposal covers the support of the integrand. Each draw contributes its conditional likelihood multiplied by a correction for drawing from the encoder instead of the prior,
@@ -575,7 +549,7 @@ and the relative variance is
 $$
 \frac{\operatorname{Var}\!\left(\frac1K\sum_{k=1}^K
 \frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right)}{p_\theta(x)^2}
-=\frac1K\chi^2\!\left(p_\theta(z\mid x)\,\|\,q_\phi(z\mid x)\right).
+\allowbreak=\frac1K\chi^2\!\left(p_\theta(z\mid x)\,\|\,q_\phi(z\mid x)\right).
 $$
 
 The variance is zero exactly when $q_\phi(z\mid x)=p_\theta(z\mid x)$ almost everywhere. Both sides of the variance identity may be infinite.
@@ -590,14 +564,12 @@ $$
 First assume the weights have a finite second moment. As in Theorem 5.2, independence divides the variance by $K$. The density ratio has mean one under the encoder, so
 
 $$
-\begin{aligned}
-&\frac{\operatorname{Var}\!\left(\frac1K\sum_{k=1}^K
-  \frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right)}{p_\theta(x)^2}\\
-&\quad=\frac1K\int
+\frac{\operatorname{Var}\!\left(\frac1K\sum_{k=1}^K
+  \frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right)}{p_\theta(x)^2}
+\allowbreak=\frac1K\int
   \left(\frac{p_\theta(z\mid x)}{q_\phi(z\mid x)}-1\right)^2
-  q_\phi(z\mid x)\,\mathrm dz\\
-&\quad=\frac1K\chi^2\!\left(p_\theta(z\mid x)\,\|\,q_\phi(z\mid x)\right).
-\end{aligned}
+  q_\phi(z\mid x)\,\mathrm dz
+\allowbreak=\frac1K\chi^2\!\left(p_\theta(z\mid x)\,\|\,q_\phi(z\mid x)\right).
 $$
 
 If a weight has infinite second moment, the squared average is at least the first squared weight divided by $K^2$, so its expectation is also infinite. The integral is then infinite by the same density ratio identity. The integral vanishes exactly when the ratio is one almost surely under the encoder. The support assumption then gives equality of the two distributions. $\square$
@@ -629,7 +601,7 @@ Recall the log bias in Lemma 5.1. If we use a single importance sample, its expe
 **Theorem 8.1 (ELBO and its exact gap).** Suppose $q_\phi(z\mid x)$ and $p_\theta(z\mid x)$ are positive on the same support. Define the **evidence lower bound** (ELBO) by
 
 $$
-\mathcal L(\theta,\phi;x)=
+\mathcal L(\theta,\phi;x)\allowbreak=
 \mathbb E_{Z\sim q_\phi(z\mid x)}
 \left[\log\frac{p_\theta(x,Z)}{q_\phi(Z\mid x)}\right].
 $$
@@ -637,8 +609,8 @@ $$
 Then
 
 $$
-\boxed{\log p_\theta(x)-\mathcal L(\theta,\phi;x)
-=D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p_\theta(z\mid x)\big)\ge0}.
+\log p_\theta(x)-\mathcal L(\theta,\phi;x)
+\allowbreak=D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p_\theta(z\mid x)\big)\ge0.
 $$
 
 Equality holds if and only if the encoder distribution equals the posterior almost everywhere.
@@ -646,25 +618,21 @@ Equality holds if and only if the encoder distribution equals the posterior almo
 *Proof.* Factor the joint density as $p_\theta(x,z)=p_\theta(x)p_\theta(z\mid x)$. The marginal density is constant with respect to the integration variable $z$, so
 
 $$
-\begin{aligned}
 \mathcal L(\theta,\phi;x)
-&=\int q_\phi(z\mid x)
-  \log\frac{p_\theta(x)p_\theta(z\mid x)}{q_\phi(z\mid x)}\,\mathrm dz\\
-&=\log p_\theta(x)
-  +\int q_\phi(z\mid x)\log\frac{p_\theta(z\mid x)}{q_\phi(z\mid x)}\,\mathrm dz\\
-&=\log p_\theta(x)
+\allowbreak=\int q_\phi(z\mid x)
+  \log\frac{p_\theta(x)p_\theta(z\mid x)}{q_\phi(z\mid x)}\,\mathrm dz
+\allowbreak=\log p_\theta(x)
+  +\int q_\phi(z\mid x)\log\frac{p_\theta(z\mid x)}{q_\phi(z\mid x)}\,\mathrm dz
+\allowbreak=\log p_\theta(x)
   -D_{\mathrm{KL}}\!\left(q_\phi(z\mid x)\,\|\,p_\theta(z\mid x)\right).
-\end{aligned}
 $$
 
 For the sign, apply $\log t\le t-1$ from Lemma 5.1 to the posterior-to-encoder density ratio,
 
 $$
-\begin{aligned}
-&\mathbb E_{Z\sim q_\phi(z\mid x)}
-\left[\log\frac{p_\theta(Z\mid x)}{q_\phi(Z\mid x)}\right]\\
-&\quad\le\int\left(p_\theta(z\mid x)-q_\phi(z\mid x)\right)\,\mathrm dz=0.
-\end{aligned}
+\mathbb E_{Z\sim q_\phi(z\mid x)}
+\left[\log\frac{p_\theta(Z\mid x)}{q_\phi(Z\mid x)}\right]
+\allowbreak\le\int\left(p_\theta(z\mid x)-q_\phi(z\mid x)\right)\,\mathrm dz=0.
 $$
 
 Equality requires the two densities to agree almost everywhere on their common support. $\square$
@@ -680,30 +648,26 @@ We have seen two expressions for the ELBO. A third follows by factoring the join
 **Lemma 8.2 (Reconstruction and prior KL).** If the prior is fixed and the encoder and decoder have separate parameters, then
 
 $$
-\begin{aligned}
 \mathcal L(\theta,\phi;x)
-&=\mathbb E_{Z\sim q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]\\
-&\quad-D_{\mathrm{KL}}\!\left(q_\phi(z\mid x)\,\|\,p(z)\right).
-\end{aligned}
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]
+\allowbreak-D_{\mathrm{KL}}\!\left(q_\phi(z\mid x)\,\|\,p(z)\right).
 $$
 
 The decoder gradient is
 
 $$
 \nabla_\theta\mathcal L(\theta,\phi;x)
-=\mathbb E_{Z\sim q_\phi(z\mid x)}[\nabla_\theta\log p_\theta(x\mid Z)].
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}[\nabla_\theta\log p_\theta(x\mid Z)].
 $$
 
 *Proof.* Factor $p_\theta(x,z)=p_\theta(x\mid z)p(z)$ inside the logarithm,
 
 $$
-\begin{aligned}
-&\mathcal L(\theta,\phi;x)\\
-&=\mathbb E_{Z\sim q_\phi(z\mid x)}
- \left[\log p_\theta(x\mid Z)+\log p(Z)-\log q_\phi(Z\mid x)\right]\\
-&=\mathbb E_{Z\sim q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]
- -\int q_\phi(z\mid x)\log\frac{q_\phi(z\mid x)}{p(z)}\,\mathrm dz.
-\end{aligned}
+\mathcal L(\theta,\phi;x)
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}
+ \bigl[\log p_\theta(x\mid Z)\allowbreak+\log p(Z)-\log q_\phi(Z\mid x)\bigr]
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]
+\allowbreak-\int q_\phi(z\mid x)\log\frac{q_\phi(z\mid x)}{p(z)}\,\mathrm dz.
 $$
 
 The integral is the KL divergence from the encoder to the prior. Neither distribution depends on $\theta$. The derivative of this divergence is zero, and moving $\nabla_\theta$ inside the first expectation gives the result. $\square$
@@ -737,11 +701,9 @@ The simplest choice is $q_\phi(z\mid x)=p(z)$ for every image. The KL divergence
 **Lemma 8.3 (Independent pairing).** Let $X\sim P_0$ have a finite second moment and draw $Z$ from $p(z)$ independently of $X$. For any decoder with a finite second moment,
 
 $$
-\begin{aligned}
 \mathbb E\|X-G_\theta(Z)\|^2
-&=\mathbb E\|X-\mathbb E[X]\|^2\\
-&\quad+\mathbb E\|\mathbb E[X]-G_\theta(Z)\|^2.
-\end{aligned}
+\allowbreak=\mathbb E\|X-\mathbb E[X]\|^2
+\allowbreak+\mathbb E\|\mathbb E[X]-G_\theta(Z)\|^2.
 $$
 
 Thus a decoder that can output the constant $\mathbb E[X]$ minimizes this expected squared error by doing so almost surely.
@@ -749,11 +711,9 @@ Thus a decoder that can output the constant $\mathbb E[X]$ minimizes this expect
 *Proof.* Add and subtract $\mathbb E[X]$ inside the squared norm. The cross term is
 
 $$
-\begin{aligned}
-&2\mathbb E[(X-\mathbb E[X])^\top(\mathbb E[X]-G_\theta(Z))]\\
-&\quad=2\mathbb E[X-\mathbb E[X]]^\top\mathbb E[\mathbb E[X]-G_\theta(Z)]\\
-&\quad=0.
-\end{aligned}
+2\mathbb E[(X-\mathbb E[X])^\top(\mathbb E[X]-G_\theta(Z))]
+\allowbreak=2\mathbb E[X-\mathbb E[X]]^\top\mathbb E[\mathbb E[X]-G_\theta(Z)]
+=0.
 $$
 
 The first equality follows from independence. The first squared term in the claim is fixed, and the second is nonnegative. Its minimum is zero exactly when $G_\theta(Z)=\mathbb E[X]$ almost surely. $\square$
@@ -790,7 +750,7 @@ Consider a general function $f_\phi(x,z)$ evaluated at a draw from the encoder. 
 
 $$
 \mathbb E_{Z\sim q_\phi(z\mid x)}[f_\phi(x,Z)]
-=\int f_\phi(x,z)q_\phi(z\mid x)\,\mathrm dz.
+\allowbreak=\int f_\phi(x,z)q_\phi(z\mid x)\,\mathrm dz.
 $$
 
 Changing $\phi$ can change both the value assigned to each $z$ and the probability assigned to its neighborhood. The product rule keeps track of both.
@@ -798,13 +758,11 @@ Changing $\phi$ can change both the value assigned to each $z$ and the probabili
 **Theorem 9.1 (Score function identity).** Under the regularity conditions in Section 6,
 
 $$
-\begin{aligned}
-&\nabla_\phi\mathbb E_{Z\sim q_\phi(z\mid x)}[f_\phi(x,Z)]\\
-&\quad=\mathbb E_{Z\sim q_\phi(z\mid x)}
-  \left[\nabla_\phi f_\phi(x,Z)\right]\\
-&\qquad+\mathbb E_{Z\sim q_\phi(z\mid x)}
+\nabla_\phi\mathbb E_{Z\sim q_\phi(z\mid x)}[f_\phi(x,Z)]
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}
+  \left[\nabla_\phi f_\phi(x,Z)\right]
+\allowbreak+\mathbb E_{Z\sim q_\phi(z\mid x)}
   \left[f_\phi(x,Z)\nabla_\phi\log q_\phi(Z\mid x)\right].
-\end{aligned}
 $$
 
 Both derivatives inside the expectations hold the sampled value fixed. The gradient $\nabla_\phi\log q_\phi(z\mid x)$ is the **score** of the encoder density.
@@ -812,17 +770,15 @@ Both derivatives inside the expectations hold the sampled value fixed. The gradi
 *Proof.* Differentiate the product inside the integral,
 
 $$
-\begin{aligned}
-&\nabla_\phi\int f_\phi(x,z)q_\phi(z\mid x)\,\mathrm dz\\
-&\quad=\int q_\phi(z\mid x)\nabla_\phi f_\phi(x,z)\,\mathrm dz\\
-&\qquad+\int f_\phi(x,z)\nabla_\phi q_\phi(z\mid x)\,\mathrm dz.
-\end{aligned}
+\nabla_\phi\int f_\phi(x,z)q_\phi(z\mid x)\,\mathrm dz
+\allowbreak=\int q_\phi(z\mid x)\nabla_\phi f_\phi(x,z)\,\mathrm dz
+\allowbreak+\int f_\phi(x,z)\nabla_\phi q_\phi(z\mid x)\,\mathrm dz.
 $$
 
 In the second integral, use
 
 $$
-\nabla_\phi q_\phi(z\mid x)=q_\phi(z\mid x)\nabla_\phi\log q_\phi(z\mid x).
+\nabla_\phi q_\phi(z\mid x)\allowbreak=q_\phi(z\mid x)\nabla_\phi\log q_\phi(z\mid x).
 $$
 
 Both integrals are now expectations under the encoder. $\square$
@@ -830,11 +786,9 @@ Both integrals are now expectations under the encoder. $\square$
 If the function has no explicit dependence on $\phi$, the first term vanishes. We obtain
 
 $$
-\begin{aligned}
-&\nabla_\phi\mathbb E_{Z\sim q_\phi(z\mid x)}[f(x,Z)]\\
-&\quad=\mathbb E_{Z\sim q_\phi(z\mid x)}
+\nabla_\phi\mathbb E_{Z\sim q_\phi(z\mid x)}[f(x,Z)]
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}
  \left[f(x,Z)\nabla_\phi\log q_\phi(Z\mid x)\right].
-\end{aligned}
 $$
 
 **Does the sampling distribution on the right still depend on $\phi$?** Yes. Its change has already contributed the score term. For example, to estimate the gradient at $\phi=\phi_0$, draw $Z_1,\ldots,Z_K$ independently from $q_{\phi_0}(z\mid x)$ and compute
@@ -852,7 +806,7 @@ The integrand of the ELBO depends explicitly on $\phi$. Holding $x$, $z$ and $\t
 
 $$
 \nabla_\phi\log\frac{p_\theta(x,z)}{q_\phi(z\mid x)}
-=-\nabla_\phi\log q_\phi(z\mid x).
+\allowbreak=-\nabla_\phi\log q_\phi(z\mid x).
 $$
 
 It is tempting to differentiate only this term. What gradient would we get on average?
@@ -867,28 +821,24 @@ $$
 *Proof.* Using the definition of the score and normalization of the density,
 
 $$
-\begin{aligned}
-&\mathbb E_{Z\sim q_\phi(z\mid x)}[\nabla_\phi\log q_\phi(Z\mid x)]\\
-&\quad=\int q_\phi(z\mid x)\frac{\nabla_\phi q_\phi(z\mid x)}{q_\phi(z\mid x)}\,\mathrm dz\\
-&\quad=\nabla_\phi\int q_\phi(z\mid x)\,\mathrm dz
+\mathbb E_{Z\sim q_\phi(z\mid x)}[\nabla_\phi\log q_\phi(Z\mid x)]
+\allowbreak=\int q_\phi(z\mid x)\frac{\nabla_\phi q_\phi(z\mid x)}{q_\phi(z\mid x)}\,\mathrm dz
+\allowbreak=\nabla_\phi\int q_\phi(z\mid x)\,\mathrm dz
 =\nabla_\phi 1=0.
-\end{aligned}
 $$
 
-The second line uses the fixed support and differentiation under the integral. $\square$
+The second equality uses the fixed support and differentiation under the integral sign. $\square$
 
 Thus differentiating only the explicit dependence gives zero in expectation. The second term of Theorem 9.1 supplies the encoder gradient,
 
 $$
-\begin{aligned}
-&\nabla_\phi\mathcal L(\theta,\phi;x)\\
-&=\mathbb E_{Z\sim q_\phi(z\mid x)}\!\left[
+\nabla_\phi\mathcal L(\theta,\phi;x)
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}\!\Biggl[
  \log\frac{p_\theta(x,Z)}{q_\phi(Z\mid x)}
- \nabla_\phi\log q_\phi(Z\mid x)\right]\\
-&=\mathbb E_{Z\sim q_\phi(z\mid x)}\!\left[
+\allowbreak\nabla_\phi\log q_\phi(Z\mid x)\Biggr]
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}\!\Biggl[
  \left(\log\frac{p_\theta(x,Z)}{q_\phi(Z\mid x)}-b(x)\right)
- \nabla_\phi\log q_\phi(Z\mid x)\right].
-\end{aligned}
+\allowbreak\nabla_\phi\log q_\phi(Z\mid x)\Biggr].
 $$
 
 The last equality holds for any baseline $b(x)$ independent of the draw. Its product with the score has mean zero by Lemma 9.2. A baseline can help reduce variance.
@@ -910,16 +860,14 @@ If we hold $\epsilon$ fixed and change $\phi$, the sampled value $T_\phi(x,\epsi
 **Theorem 9.3 (Pathwise gradient).** Suppose the chain rule applies almost surely to the composition of the sampling transformation and the function being averaged, and we may differentiate under the expectation over $\epsilon$. Then
 
 $$
-\begin{aligned}
-&\nabla_\phi\mathbb E_{Z\sim q_\phi(z\mid x)}[f_\phi(x,Z)]\\
-&=\mathbb E_\epsilon\!\left[
+\nabla_\phi\mathbb E_{Z\sim q_\phi(z\mid x)}[f_\phi(x,Z)]
+\allowbreak=\mathbb E_\epsilon\!\left[
  \left.\nabla_\phi f_\phi(x,z)\right|_{z=T_\phi(x,\epsilon)}
- \right]\\
-&\quad+\mathbb E_\epsilon\!\left[
+ \right]
+\allowbreak+\mathbb E_\epsilon\!\left[
  \left(\frac{\partial T_\phi(x,\epsilon)}{\partial\phi}\right)^{\!\top}
  \left.\nabla_z f_\phi(x,z)\right|_{z=T_\phi(x,\epsilon)}
  \right].
-\end{aligned}
 $$
 
 We use column gradients. The derivative in the first term holds $z$ fixed. The second propagates the derivative through the sampled value using the Jacobian of the transformation.
@@ -928,19 +876,17 @@ We use column gradients. The derivative in the first term holds $z$ fixed. The s
 
 $$
 \mathbb E_{Z\sim q_\phi(z\mid x)}[f_\phi(x,Z)]
-=\mathbb E_\epsilon[f_\phi(x,T_\phi(x,\epsilon))].
+\allowbreak=\mathbb E_\epsilon[f_\phi(x,T_\phi(x,\epsilon))].
 $$
 
 The distribution of $\epsilon$ is fixed. Move the derivative inside the expectation on the right. For each component $\phi_j$, the chain rule gives
 
 $$
-\begin{aligned}
-&\frac{\mathrm d}{\mathrm d\phi_j}f_\phi(x,T_\phi(x,\epsilon))\\
-&=\left.\frac{\partial f_\phi(x,z)}{\partial\phi_j}\right|_{z=T_\phi(x,\epsilon)}\\
-&\quad+\sum_{a=1}^d
+\frac{\mathrm d}{\mathrm d\phi_j}f_\phi(x,T_\phi(x,\epsilon))
+\allowbreak=\left.\frac{\partial f_\phi(x,z)}{\partial\phi_j}\right|_{z=T_\phi(x,\epsilon)}
+\allowbreak+\sum_{a=1}^d
  \left.\frac{\partial f_\phi(x,z)}{\partial z_a}\right|_{z=T_\phi(x,\epsilon)}
  \frac{\partial T_{\phi,a}(x,\epsilon)}{\partial\phi_j}.
-\end{aligned}
 $$
 
 Stacking the components and averaging over $\epsilon$ proves the formula. $\square$
@@ -964,17 +910,15 @@ The standard deviation vector $\sigma_\phi(x)$ is the exponential of half the lo
 
 $$
 Z=\mu_\phi(x)+\sigma_\phi(x)\odot\epsilon
-\quad\Longrightarrow\quad Z\sim q_\phi(z\mid x).
+\allowbreak\quad\Longrightarrow\quad Z\sim q_\phi(z\mid x).
 $$
 
 *Proof.* For each coordinate $j$ and real $t$,
 
 $$
-\begin{aligned}
 \Pr(Z_j\le t\mid x)
-&=\Pr\!\left(\epsilon_j\le\frac{t-\mu_{\phi,j}(x)}{\sigma_{\phi,j}(x)}\right)\\
-&=\Phi\!\left(\frac{t-\mu_{\phi,j}(x)}{\sigma_{\phi,j}(x)}\right).
-\end{aligned}
+\allowbreak=\Pr\!\left(\epsilon_j\le\frac{t-\mu_{\phi,j}(x)}{\sigma_{\phi,j}(x)}\right)
+\allowbreak=\Phi\!\left(\frac{t-\mu_{\phi,j}(x)}{\sigma_{\phi,j}(x)}\right).
 $$
 
 This is the distribution function of $\mathcal N(\mu_{\phi,j}(x),\sigma_{\phi,j}^2(x))$. Conditional on $x$, each coordinate uses its own independent $\epsilon_j$. Their joint law is the stated diagonal Gaussian. $\square$
@@ -984,18 +928,16 @@ This is the distribution function of $\mathcal N(\mu_{\phi,j}(x),\sigma_{\phi,j}
 **Lemma 10.2 (KL to the standard normal).** For this encoder and the standard normal prior,
 
 $$
-\begin{aligned}
-&D_{\mathrm{KL}}\!\left(q_\phi(z\mid x)\,\|\,p(z)\right)\\
-&\quad=\frac12\sum_{j=1}^d\left[
+D_{\mathrm{KL}}\!\left(q_\phi(z\mid x)\,\|\,p(z)\right)
+\allowbreak=\frac12\sum_{j=1}^d\left[
 \mu_{\phi,j}(x)^2+\sigma_{\phi,j}^2(x)-1-\log\sigma_{\phi,j}^2(x)\right].
-\end{aligned}
 $$
 
 *Proof.* Both densities factor over coordinates. Taking the logarithm of their ratio cancels the common factors of $2\pi$ and gives
 
 $$
 \log\frac{q_\phi(z\mid x)}{p(z)}
-=\frac12\sum_{j=1}^d
+\allowbreak=\frac12\sum_{j=1}^d
 \left[z_j^2-\log\sigma_{\phi,j}^2(x)
 -\frac{(z_j-\mu_{\phi,j}(x))^2}{\sigma_{\phi,j}^2(x)}\right].
 $$
@@ -1003,13 +945,11 @@ $$
 Under the encoder distribution,
 
 $$
-\begin{aligned}
 \mathbb E_{Z\sim q_\phi(z\mid x)}[Z_j^2]
-&=\sigma_{\phi,j}^2(x)+\mu_{\phi,j}(x)^2,\\
-\mathbb E_{Z\sim q_\phi(z\mid x)}\!\left[
+=\sigma_{\phi,j}^2(x)+\mu_{\phi,j}(x)^2,
+\allowbreak\qquad \mathbb E_{Z\sim q_\phi(z\mid x)}\!\left[
 \frac{(Z_j-\mu_{\phi,j}(x))^2}{\sigma_{\phi,j}^2(x)}
-\right]&=1.
-\end{aligned}
+\right]=1.
 $$
 
 Taking the expectation of the log ratio and substituting both moments proves the formula. $\square$
@@ -1023,16 +963,14 @@ For the Gaussian decoder, the reconstruction cost is the squared distance from t
 **Theorem 10.3 (Negative ELBO for the Gaussian VAE).** Under the models in Sections 4 and 10, draw $\epsilon\sim\mathcal N(0,I_d)$. Then
 
 $$
-\begin{aligned}
-&-\mathcal L(\theta,\phi;x)\\
-&=\mathbb E_{\epsilon\sim\mathcal N(0,I_d)}
+-\mathcal L(\theta,\phi;x)
+\allowbreak=\mathbb E_{\epsilon\sim\mathcal N(0,I_d)}
 \left[\frac{\|x-G_\theta(\mu_\phi(x)+\sigma_\phi(x)\odot\epsilon)\|^2}
-{2\sigma_x^2}\right]\\
-&\quad+\frac12\sum_{j=1}^d\left[
+{2\sigma_x^2}\right]
+\allowbreak+\frac12\sum_{j=1}^d\left[
 \mu_{\phi,j}(x)^2+\sigma_{\phi,j}^2(x)-1-\log\sigma_{\phi,j}^2(x)
-\right]\\
-&\quad+\frac D2\log(2\pi\sigma_x^2).
-\end{aligned}
+\right]
+\allowbreak+\frac D2\log(2\pi\sigma_x^2).
 $$
 
 Replacing the expectation by one fresh draw gives **an unbiased estimate of the negative ELBO** and, under the conditions of Theorem 9.3, an unbiased stochastic gradient of that objective.
@@ -1041,7 +979,7 @@ Replacing the expectation by one fresh draw gives **an unbiased estimate of the 
 
 $$
 -\log p_\theta(x\mid z)
-=\frac D2\log(2\pi\sigma_x^2)+\frac{\|x-G_\theta(z)\|^2}{2\sigma_x^2}.
+\allowbreak=\frac D2\log(2\pi\sigma_x^2)\allowbreak+\frac{\|x-G_\theta(z)\|^2}{2\sigma_x^2}.
 $$
 
 By Lemma 8.2, the negative ELBO is the expectation of this quantity under $q_\phi(z\mid x)$ plus the KL divergence from the encoder to the prior. Lemma 10.1 converts the expectation to one over Gaussian noise, and Lemma 10.2 evaluates the KL exactly.
@@ -1052,21 +990,19 @@ For fixed inputs and parameters, only the squared error depends on the draw. The
 
 $$
 \frac{\partial\,\text{loss}}{\partial\mu_{\phi,j}(x)}
-=\frac{\partial}{\partial z_j}
+\allowbreak=\frac{\partial}{\partial z_j}
 \left[\frac{\|x-G_\theta(z)\|^2}{2\sigma_x^2}\right]
-+\mu_{\phi,j}(x).
+\allowbreak+\mu_{\phi,j}(x).
 $$
 
 For the log variance output the derivative is
 
 $$
-\begin{aligned}
-&\frac{\partial\,\text{loss}}{\partial\log\sigma_{\phi,j}^2(x)}\\
-&=\frac{\sigma_{\phi,j}(x)\epsilon_j}{2}
+\frac{\partial\,\text{loss}}{\partial\log\sigma_{\phi,j}^2(x)}
+\allowbreak=\frac{\sigma_{\phi,j}(x)\epsilon_j}{2}
 \frac{\partial}{\partial z_j}
 \left[\frac{\|x-G_\theta(z)\|^2}{2\sigma_x^2}\right]
-+\frac{\sigma_{\phi,j}^2(x)-1}{2}.
-\end{aligned}
+\allowbreak+\frac{\sigma_{\phi,j}^2(x)-1}{2}.
 $$
 
 Indeed, the sampled coordinate changes at rate one with respect to the mean and at rate $\sigma_{\phi,j}(x)\epsilon_j/2$ with respect to the log variance. Both encoder outputs receive a reconstruction gradient. Treating the sample as a constant would drop the first term in each derivative.
@@ -1161,14 +1097,12 @@ $$
 Averaging the log weights estimates the ELBO. Taking the logarithm after averaging the weights gives a bound at least as tight in expectation,
 
 $$
-\begin{aligned}
 \mathcal L(\theta,\phi;x)
-&=\mathbb E\!\left[\frac1K\sum_{k=1}^K
-\log\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right]\\
-&\le\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K
-\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right)\right]\\
-&\le\log p_\theta(x).
-\end{aligned}
+\allowbreak=\mathbb E\!\left[\frac1K\sum_{k=1}^K
+\log\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right]
+\allowbreak\le\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K
+\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right)\right]
+\allowbreak\le\log p_\theta(x).
 $$
 
 *Proof.* Theorem 7.1 gives the expectation of the average weight. By Theorem 8.1, each log weight has expectation $\mathcal L(\theta,\phi;x)$, so their average has that same expectation.
@@ -1177,19 +1111,17 @@ For the first inequality, apply concavity of the logarithm to the $K$ positive w
 
 $$
 \frac1K\sum_{k=1}^K\log\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}
-\le \log\!\left(\frac1K\sum_{k=1}^K\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right).
+\allowbreak\le \log\!\left(\frac1K\sum_{k=1}^K\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right).
 $$
 
 Take expectations on both sides. For the second inequality, apply concavity again, this time across independent repetitions of the sampling experiment,
 
 $$
-\begin{aligned}
-&\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K
-\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right)\right]\\
-&\quad\le\log\mathbb E\!\left[\frac1K\sum_{k=1}^K
-\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right]\\
-&\quad=\log p_\theta(x).
-\end{aligned}
+\mathbb E\!\left[\log\!\left(\frac1K\sum_{k=1}^K
+\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right)\right]
+\allowbreak\le\log\mathbb E\!\left[\frac1K\sum_{k=1}^K
+\frac{p_\theta(x,Z_k)}{q_\phi(Z_k\mid x)}\right]
+\allowbreak=\log p_\theta(x).
 $$
 
 The final equality uses Theorem 7.1. $\square$
@@ -1208,7 +1140,7 @@ For a fixed image $x$, the following three expressions are equal. Each answers a
 
 $$
 \mathcal L(\theta,\phi;x)
-=\mathbb E_{Z\sim q_\phi(z\mid x)}
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}
 \left[\log\frac{p_\theta(x,Z)}{q_\phi(Z\mid x)}\right].
 $$
 
@@ -1216,16 +1148,16 @@ $$
 
 $$
 \mathcal L(\theta,\phi;x)
-=\log p_\theta(x)
--D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p_\theta(z\mid x)\big).
+\allowbreak=\log p_\theta(x)
+\allowbreak-D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p_\theta(z\mid x)\big).
 $$
 
 **What do we compute in practice?** Evaluate a conditional log likelihood and a divergence to a known prior,
 
 $$
 \mathcal L(\theta,\phi;x)
-=\mathbb E_{Z\sim q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]
--D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p(z)\big).
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]
+\allowbreak-D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p(z)\big).
 $$
 
 The second expression contains the two quantities we found difficult to evaluate, $p_\theta(x)$ and $p_\theta(z\mid x)$. In the third expression, both have disappeared. This is why we can train the model.
