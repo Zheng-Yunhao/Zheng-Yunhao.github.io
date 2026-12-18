@@ -148,31 +148,91 @@ excerpt: "From probability distributions to the Gaussian VAE, with proofs and Py
 <p>Every generator in this class has the same infinite forward KL. The finite-expectation argument in <a href="#result-3.1">Lemma 3.1</a> no longer applies, and there is no ordinary <span class="tex">D</span>-dimensional model density to evaluate at a photograph. The measurable map in <a href="#result-2.2">Corollary 2.2</a> was free of the Lipschitz restriction that led to this problem.</p>
 <p>One way to obtain a density is to take <span class="tex">d=D</span> and use a differentiable bijection with a differentiable inverse. The change-of-variables formula gives</p>
 <div class="tex">p_\theta(x)=p(G_\theta^{-1}(x))\left|\det J_{G_\theta^{-1}}(x)\right|.</div>
-<p>This leads to normalizing flows. We will keep <span class="tex">d&lt;D</span> and add independent Gaussian noise in all <span class="tex">D</span> image coordinates. The resulting model has a positive density everywhere.</p></section>
+<p>This leads to normalizing flows. Can we keep <span class="tex">d&lt;D</span> and still build a model with a density on the full image space?</p></section>
 <section class="chapter" id="section-4"><h2><span>4.</span> A Probabilistic Latent Variable Model</h2>
-<p>Let <span class="tex">\eta\sim\mathcal N(0,I_D)</span> be independent of <span class="tex">Z</span>. We add Gaussian noise to the output of the network,</p>
-<div class="tex">X=G_\theta(Z)+\sigma_x\eta,\qquad \sigma_x&gt;0.</div>
-<p>Equivalently, we specify a prior and a conditional distribution,</p>
+<h3 id="section-4.1">4.1 From a deterministic map to a conditional distribution</h3>
+<p>In <a href="#section-3">Section 3</a>, choosing a latent code fixed every pixel of the image. We can express the same assumption in terms of a conditional distribution,</p>
+<div class="tex">X=G_\theta(Z)\ \text{almost surely}
+\allowbreak\quad\Longleftrightarrow\quad
+P_\theta(\mathrm dx\mid z)=\delta_{G_\theta(z)}(\mathrm dx).</div>
+<p>The equality on the right holds for almost every <span class="tex">z</span> under the prior. <strong>Does a given code have to determine the entire image?</strong></p>
+<p>For efficient generation, we only need two easy sampling steps. First draw a code from the prior. Then draw an image from the distribution specified by that code. If we choose a conditional distribution with a density, we can write the two steps as</p>
+<div class="tex">Z\sim p(z),
+\allowbreak\qquad X\mid Z=z\sim p_\theta(x\mid z).</div>
+<p>This gives us a way to generate images. For maximum likelihood we must also be able to assign a density to an observed image <span class="tex">x</span> when its code is unknown. Does a density for each conditional distribution suffice?</p>
+<h3 id="section-4.2">4.2 When does the marginal density exist?</h3>
+<section class="result" id="result-4.1">
+<h4><span>Theorem 4.1</span> Existence of a marginal density</h4>
+<p>Suppose <span class="tex">Z</span> has density <span class="tex">p(z)</span>. For almost every <span class="tex">z</span> under the prior, suppose the conditional distribution of <span class="tex">X</span> given <span class="tex">Z=z</span> has a density <span class="tex">p_\theta(x\mid z)</span> with respect to <span class="tex">D</span>-dimensional Lebesgue measure. Assume this density is jointly measurable in <span class="tex">(x,z)</span>. Then the marginal distribution of <span class="tex">X</span> has density</p>
+<div class="tex">p_\theta(x)
+\allowbreak=\int p_\theta(x\mid z)p(z)\,\mathrm dz.</div>
+<details class="proof" id="proof-4.1">
+<summary>Proof <span class="sr">of Theorem 4.1</span></summary>
+<div class="derivation"><p>Let <span class="tex">A</span> be any Borel subset of <span class="tex">\mathbb R^D</span>. The law of total probability gives</p>
+<div class="tex">P_\theta(X\in A)
+\allowbreak=\int P_\theta(X\in A\mid Z=z)\,p(z)\,\mathrm dz
+\allowbreak=\int\left(\int_A p_\theta(x\mid z)\,\mathrm dx\right)p(z)\,\mathrm dz.</div>
+<p>The integrand is nonnegative and jointly measurable. Tonelli&#x27;s theorem lets us exchange the order of integration,</p>
+<div class="tex">P_\theta(X\in A)
+\allowbreak=\int_A\left(\int p_\theta(x\mid z)p(z)\,\mathrm dz\right)\mathrm dx.</div>
+<p>The inner integral is a nonnegative measurable function of <span class="tex">x</span>. Taking <span class="tex">A=\mathbb R^D</span> shows that it integrates to one. Since the identity holds for every <span class="tex">A</span>, this function is a density of <span class="tex">X</span>. <span class="tex">\square</span></p></div>
+</details>
+</section>
+<p><a href="#result-4.1">Theorem 4.1</a> works even when <span class="tex">d&lt;D</span>. <a href="#result-3.2">Theorem 3.2</a> concerned images confined to the range of a low-dimensional map. Here, even at a fixed code, the conditional distribution can spread probability over a set of positive <span class="tex">D</span>-dimensional volume. The theorem guarantees existence. Whether the marginal density is positive at every image still depends on the conditional distribution we choose.</p>
+<h3 id="section-4.3">4.3 Choosing a conditional distribution</h3>
+<p>What do we need from the distribution of images at a given code?</p>
+<ol><li>It should have a density on the image space.</li><li>We should be able to draw an image efficiently.</li><li>We should be able to evaluate the conditional density at an observed image.</li><li>We should be able to parameterize it with a neural network and train the network by gradient methods.</li></ol>
+<p>An <strong>isotropic Gaussian</strong> meets all four requirements. Fix <span class="tex">\sigma_x&gt;0</span> and let the network specify the mean,</p>
+<div class="tex">p_\theta(x\mid z)
+\allowbreak=\mathcal N\!\left(x\mid G_\theta(z),\sigma_x^2 I_D\right).</div>
+<p>To sample, draw <span class="tex">\eta</span> independently of <span class="tex">Z</span> and set</p>
+<div class="tex">X=G_\theta(Z)+\sigma_x\eta,
+\allowbreak\qquad\eta\sim\mathcal N(0,I_D).</div>
+<p>We call <span class="tex">G_\theta</span> the <strong>decoder</strong>. In <a href="#section-3">Section 3</a> its output was the entire generated image. Now its output is the conditional mean <span class="tex">\mathbb E_\theta[X\mid Z=z]</span>. If we keep <span class="tex">z</span> fixed and redraw <span class="tex">\eta</span>, the images vary around that same mean.</p>
+<p>To evaluate the conditional density, we run the decoder once and measure the squared distance from its output to <span class="tex">x</span>,</p>
+<div class="tex">p_\theta(x\mid z)
+\allowbreak=(2\pi\sigma_x^2)^{-D/2}
+\exp\left(-\frac{\|x-G_\theta(z)\|^2}{2\sigma_x^2}\right).</div>
+<p>Each Gaussian assigns a positive density to every <span class="tex">x</span>, so their mixture does too. This removes the support obstruction in <a href="#section-3">Section 3</a>. The finiteness assumptions in <a href="#result-3.1">Lemma 3.1</a> still require integrability.</p>
+<figure class="illustration" id="decoder-noise" aria-labelledby="decoder-noise-title" hidden><div class="fig-head"><strong id="decoder-noise-title">How noise gives a curve width</strong></div><div class="plot"></div><figcaption>A one-dimensional latent variable traces the curve (z, sin 2z). As the noise scale changes, each dot keeps its latent draw and noise vector. At zero, every dot lies on the curve. Any positive scale gives a density over the entire plane.</figcaption></figure>
+<h3 id="section-4.4">4.4 Returning to maximum likelihood</h3>
+<p>Combining the standard Gaussian prior with our conditional distribution gives the full generative model,</p>
 <div class="tex">Z\sim\mathcal N(0,I_d),
 \allowbreak\qquad X\mid Z=z\sim\mathcal N(G_\theta(z),\sigma_x^2 I_D).</div>
-<p>We fix <span class="tex">\sigma_x</span> throughout this note. The network, called the <strong>decoder</strong>, now returns the conditional mean <span class="tex">G_\theta(z)=\mathbb E_\theta[X\mid Z=z]</span>. A full sample also includes the observation noise <span class="tex">\sigma_x\eta</span>. For a given <span class="tex">z</span>, the conditional density is</p>
-<div class="tex">p_\theta(x\mid z)\allowbreak=
-(2\pi\sigma_x^2)^{-D/2}
-\exp\left(-\frac{\|x-G_\theta(z)\|^2}{2\sigma_x^2}\right).</div>
-<p>The joint density is <span class="tex">p_\theta(x,z)=p_\theta(x\mid z)p(z)</span>. Since we only observe <span class="tex">x</span>, we integrate out <span class="tex">z</span> to obtain the <strong>marginal likelihood</strong>,</p>
+<p>The two sampling steps give the joint density</p>
+<div class="tex">p_\theta(x,z)=p_\theta(x\mid z)p(z).</div>
+<p>Our dataset contains only the images. By <a href="#result-4.1">Theorem 4.1</a>, the <strong>marginal likelihood</strong> of one image averages over all possible codes,</p>
 <div class="tex">p_\theta(x)
 \allowbreak=\int p_\theta(x\mid z)p(z)\,\mathrm dz
 \allowbreak=\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)].</div>
-<p>Each Gaussian in the mixture is strictly positive at every <span class="tex">x</span>, so the mixture is too. Integrating first over <span class="tex">x</span> gives <span class="tex">\int 1\cdot p(z)\,\mathrm dz=1</span>. For the continuous data distribution in <a href="#section-3">Section 3</a>, this removes the support obstruction. Finiteness of the expectations in <a href="#result-3.1">Lemma 3.1</a> still requires integrability.</p>
-<figure class="illustration" id="decoder-noise" aria-labelledby="decoder-noise-title" hidden><div class="fig-head"><strong id="decoder-noise-title">How noise gives a curve width</strong></div><div class="plot"></div><figcaption>A one-dimensional latent variable traces the curve (z, sin 2z). As the noise scale changes, each dot keeps its latent draw and noise vector. At zero, every dot lies on the curve. Any positive scale gives a density over the entire plane.</figcaption></figure>
-<p><strong>Why is training harder than sampling?</strong> To generate a face image, we draw one <span class="tex">z</span> and one <span class="tex">\eta</span>. To score an observed face <span class="tex">x</span>, we must account for every possible <span class="tex">z</span>, with a weight determined by the prior.</p>
-<p>Our objective is now</p>
-<div class="tex">\max_\theta\frac1N\sum_{i=1}^N
+<p>Substituting this density into the objective from <a href="#section-3">Section 3</a> gives</p>
+<div class="tex">\hat\theta_{\mathrm{MLE}}
+\allowbreak\in\arg\max_\theta
+\frac1N\sum_{i=1}^N
 \log\int p_\theta(x_i\mid z)p(z)\,\mathrm dz.</div>
-<p>For a nonlinear decoder, this integral usually has no convenient closed form. We know how to sample from <span class="tex">p(z)</span>. Can we approximate the integral by Monte Carlo and differentiate the resulting log likelihood?</p></section>
+<p>The model and the objective are now fully specified. To generate a face we draw one code and one noise vector. To score one observed face, we integrate over all codes. How much of this calculation does a training step require?</p>
+<h3 id="section-4.5">4.5 What does a gradient step require?</h3>
+<p>In <strong>stochastic gradient ascent</strong>, we can pick one image uniformly from the dataset and take a small step along its log likelihood gradient. The expectation of this gradient over the choice of image equals the gradient of the empirical objective. For the chosen <span class="tex">x</span>, we therefore need to compute or estimate</p>
+<div class="tex">\nabla_\theta\log p_\theta(x)
+\allowbreak=\frac{\nabla_\theta p_\theta(x)}{p_\theta(x)}.</div>
+<p>The prior is fixed. Suppose the conditional density is differentiable in <span class="tex">\theta</span> for almost every <span class="tex">z</span> under the prior. Assume that, throughout a neighborhood of the current <span class="tex">\theta</span>, a single function of <span class="tex">z</span> bounds the norm of this gradient and is integrable under the prior. We can then differentiate under the integral,</p>
+<div class="tex">\nabla_\theta p_\theta(x)
+\allowbreak=\int \nabla_\theta p_\theta(x\mid z)\,p(z)\,\mathrm dz.</div>
+<p>Both integrals are expectations under the same prior. Substitution gives</p>
+<div class="tex">\nabla_\theta\log p_\theta(x)
+\allowbreak=\frac{\mathbb E_{Z\sim p(z)}[\nabla_\theta p_\theta(x\mid Z)]}
+{\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)]}.</div>
+<p>At any given <span class="tex">z</span>, both integrands are easy to evaluate. Differentiating the Gaussian density gives</p>
+<div class="tex">\nabla_\theta p_\theta(x\mid z)
+\allowbreak=p_\theta(x\mid z)\,
+\bigl(J_\theta G_\theta(z)\bigr)^\top
+\frac{x-G_\theta(z)}{\sigma_x^2}.</div>
+<p>This is where the Jacobian from <a href="#section-3">Section 3</a> enters the update. The observed image supplies the residual <span class="tex">x-G_\theta(z)</span>. Backpropagation applies the transposed Jacobian to this vector without forming the full matrix.</p>
+<p>For a nonlinear decoder, the two expectations usually have no convenient closed form.</p>
+<table><thead><tr><th scope="col">Computation</th><th scope="col">Feasibility</th></tr></thead><tbody><tr><td>Sample from <span class="tex">p(z)</span></td><td>Easy</td></tr><tr><td>Sample from <span class="tex">p_\theta(x\mid z)</span></td><td>Easy</td></tr><tr><td>Evaluate <span class="tex">p_\theta(x\mid z)</span></td><td>Easy</td></tr><tr><td>Evaluate <span class="tex">\nabla_\theta p_\theta(x\mid z)</span></td><td>Easy</td></tr><tr><td>Compute the two expectations exactly</td><td>Usually difficult</td></tr><tr><td>Compute <span class="tex">\nabla_\theta\log p_\theta(x)</span> exactly</td><td>Usually difficult</td></tr></tbody></table>
+<p>We can draw from <span class="tex">p(z)</span> and evaluate both integrands at each draw. <strong>Why not use Monte Carlo to estimate both expectations and take their ratio as our estimate of the log likelihood gradient?</strong></p></section>
 <section class="chapter" id="section-5"><h2><span>5.</span> Naive Monte Carlo Estimation</h2>
-<p>Fix one observed image <span class="tex">x</span> and a value of <span class="tex">\theta</span>. The marginal likelihood is an average over the prior,</p>
-<div class="tex">p_\theta(x)=\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)].</div>
+<p>Fix one observed image <span class="tex">x</span> and a value of <span class="tex">\theta</span>. Let us use the same prior draws for both expectations in <a href="#section-4.5">Section 4.5</a>. Start with the denominator, the marginal likelihood <span class="tex">p_\theta(x)</span>.</p>
 <p>Draw <span class="tex">Z_1,\ldots,Z_K</span> independently from <span class="tex">p(z)</span>. Evaluate the conditional density of <strong>the same observed image</strong> at each draw and average,</p>
 <div class="tex">\hat p_{\theta,K}(x)
 \allowbreak=\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k).</div>
@@ -241,7 +301,11 @@ excerpt: "From probability distributions to the Gaussian VAE, with proofs and Py
 <p>A prior draw may produce a realistic smiling face while assigning a very low density to <strong>the particular face in the observed image</strong>, which might show a different expression or head pose. If most of the posterior mass lies in a region rarely visited by the prior, a few draws from that region account for most of the integral.</p>
 <p>The formula tells us what matters. Doubling <span class="tex">K</span> halves the relative variance. How large <span class="tex">K</span> needs to be depends on <strong>the mismatch between the prior and the posterior</strong>.</p>
 <h3>Problem 3. Estimating the gradient</h3>
-<p>For maximum likelihood, the contribution of <span class="tex">x</span> to a gradient update is <span class="tex">\nabla_\theta\log p_\theta(x)</span>. One way to estimate it is to replace <span class="tex">p_\theta(x)</span> by <span class="tex">\hat p_{\theta,K}(x)</span> and then differentiate. The next lemma computes the gradient of this <strong>sampled objective</strong>, holding the prior draws fixed.</p>
+<p>Now estimate the numerator from <a href="#section-4.5">Section 4.5</a> using those same draws. Holding them fixed, we can differentiate the sample average term by term. Taking the ratio of the two sample averages gives</p>
+<div class="tex">\frac{\frac1K\sum_{k=1}^K\nabla_\theta p_\theta(x\mid Z_k)}
+     {\frac1K\sum_{k=1}^K p_\theta(x\mid Z_k)}
+\allowbreak=\nabla_\theta\log\hat p_{\theta,K}(x).</div>
+<p>This is the exact gradient of the <strong>sampled objective</strong>. Our target remains <span class="tex">\nabla_\theta\log p_\theta(x)</span>. How much does each latent draw contribute to the estimate?</p>
 <section class="result" id="result-5.3">
 <h4><span>Lemma 5.3</span> Normalized weights</h4>
 <p>Suppose <span class="tex">p_\theta(x\mid z)&gt;0</span> is differentiable in <span class="tex">\theta</span> and the prior is fixed. Then</p>

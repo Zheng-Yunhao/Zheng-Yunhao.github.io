@@ -28,7 +28,7 @@ def inline(text):
         part = escape(part)
         part = re.sub(r'\[([^\]]+)\]\(((?:https?://|/|#)[^)]+)\)', r'<a href="\2">\1</a>', part)
         part = re.sub(r'`([^`]+)`', r'<code>\1</code>', part)
-        part = re.sub(r'\b(Section (\d+))\b', r'<a href="#section-\2">\1</a>', part)
+        part = re.sub(r'\b(Section (\d+(?:\.\d+)?))\b', r'<a href="#section-\2">\1</a>', part)
         part = re.sub(r'\b((?:Theorem|Lemma|Corollary) (\d+\.\d+))\b', local_result, part)
         parts[i] = part
     return re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', ''.join(parts))
@@ -75,6 +75,22 @@ def algorithm(text):
             '<ol>'+''.join(row+'</li>' for row in rows)+'</ol></figure>')
 
 
+def table(block):
+    """Render a simple pipe table, keeping inline math in each cell."""
+    header, separator, *rows = block.splitlines()
+    def cells(line):
+        return [cell.strip() for cell in line.strip('|').split('|')]
+    headings = cells(header)
+    assert len(cells(separator)) == len(headings) and rows
+    assert all(re.fullmatch(r'-{3,}', cell) for cell in cells(separator))
+    head = ''.join(f'<th scope="col">{inline(cell)}</th>' for cell in headings)
+    body_rows = []
+    for row in rows:
+        values = cells(row)
+        assert len(values) == len(headings)
+        body_rows.append('<tr>'+''.join(f'<td>{inline(cell)}</td>' for cell in values)+'</tr>')
+    return f'<table><thead><tr>{head}</tr></thead><tbody>' + ''.join(body_rows) + '</tbody></table>'
+
 def body(md):
     blocks = []
     for i, text in enumerate(re.split(r'(\$\$.*?\$\$|```(?:python|algorithm)\n.*?\n```)', md, flags=re.S)):
@@ -97,7 +113,14 @@ def body(md):
                               f'<div class="fig-head"><strong id="{key}-title">{escape(title)}</strong></div>'
                               f'<div class="plot"></div><figcaption>{escape(caption)}</figcaption></figure>')
             elif block.startswith('### '):
-                blocks.append('<h3>'+inline(block[4:])+'</h3>')
+                number = re.match(r'(\d+\.\d+)\s', block[4:])
+                anchor = f' id="section-{number[1]}"' if number else ''
+                blocks.append(f'<h3{anchor}>'+inline(block[4:])+'</h3>')
+            elif block.startswith('| '):
+                blocks.append(table(block))
+            elif block.startswith('1. ') and '\n2. ' in block:
+                items = re.split(r'^\d+\. ', block, flags=re.M)[1:]
+                blocks.append('<ol>'+''.join('<li>'+inline(item.strip())+'</li>' for item in items)+'</ol>')
             elif block.startswith('- '):
                 blocks.append('<ul>'+''.join('<li>'+inline(line[2:])+'</li>' for line in block.splitlines())+'</ul>')
             else:
