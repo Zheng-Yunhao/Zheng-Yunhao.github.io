@@ -83,6 +83,41 @@ div.tex { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 6px 0;
 .comment { color: #a2b8cd }
 .keyword { color: #97ccff; font-weight: bold }
 .number { color: #ffdbab }
+.approaches { gap: 11px; justify-content: end; align-self: center; height: auto; white-space: nowrap }
+.approaches .tex { font-size: 21px }
+.approaches svg { width: 18%; min-width: 32px; height: 108px; color: var(--mark) }
+.approaches path { stroke: currentColor; fill: none; stroke-width: 1.4 }
+.approaches circle { fill: currentColor }
+.approaches div a { display: block; color: var(--blue); line-height: 36px; width: fit-content }
+.approaches a::after { display: none }
+.approaches a:hover { text-decoration: underline }
+.part { display: block; color: var(--blue); line-height: 1.4; text-wrap: balance }
+.contents .part { margin: 15px 0 4px; padding-inline: 10px; font-size: 13px }
+.contents:has(.part) a { padding-block: 5px }
+.chapter .part { margin-bottom: 10px; font: 600 13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; letter-spacing: .055em; text-transform: uppercase; break-after: avoid }
+.diagram { display: block; width: min(100%, 500px); height: auto; margin: 22px auto; aspect-ratio: 430/184 }
+[data-theme=dark] .diagram { filter: brightness(1.65) saturate(.75) }
+.notes .comparison { font-size: .87em; line-height: 1.4 }
+.comparison tbody th { background: none; border-top: 0; width: 22% }
+.comparison td { width: 26% }
+@media screen and (max-width: 1024px) {
+  .approaches { gap: 7px }
+  .approaches .tex { font-size: 17px }
+  .approaches div a { font-size: 13px }
+}
+@media screen and (max-width: 1080px) {
+  .comparison, .comparison tbody, .comparison tr, .comparison tbody th { display: block; width: 100% }
+  .comparison thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .comparison tbody th { background: var(--wash); border-top: 1px solid var(--mark) }
+  .comparison td { display: grid; grid-template-columns: 38% 1fr; gap: .5em; width: 100% }
+  .comparison td::before { content: attr(data-label); color: var(--quiet) }
+}
+@media screen and (max-width: 700px), print {
+  .lecture-head .approaches { display: none }
+  #posterior-roles .fig-data { display: grid; grid-template-columns: minmax(0, 280px); justify-content: center }
+  #posterior-roles .fig-data span { display: flex; justify-content: space-between; gap: 5px }
+  .contents:has(.part) a { padding-block: 9px }
+}
 @media (max-width: 900px) {
   .reader { display: block; padding-top: 24px }
   .guide { position: static; max-height: none; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 25px }

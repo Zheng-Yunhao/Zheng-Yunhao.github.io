@@ -235,6 +235,32 @@
     });
   }
 
+  function posteriorRoles() {
+    const fig = setup('posterior-roles','Gaussian proposal q and posterior with variance 0.2. The posterior mean is 1. The exact log likelihood gradient is 0.10.');
+    const mean = fig.slider('Mean of q',0,2,.05,.5);
+    fig.button('Match posterior',()=>{ mean.value=1; fig.render(); },fig.controls);
+    fig.button('Same gradient',()=>{ mean.value=.25; fig.render(); },fig.controls);
+    fig.start(w=>{
+      const m=mean.value, gap=2.5*(m-1)**2;
+      const x = z => 16+(w-32)*(z+1.5)/5;
+      const density = (center,c,extra='') => {
+        const d = seq(241,i=>{
+          const z=i/48-1.5;
+          return (i?'L':'M')+round(x(z))+' '+round(164-115*Math.exp(-2.5*(z-center)**2));
+        });
+        return path(d+'V164H16Z','none',0,'fill="'+c+'" opacity=".1"') + path(d,c,2.5,extra);
+      };
+      fig.frame(w,204,
+        line(w/2-94,21,w/2-70,21,accent,2.5,dashed) + label(w/2-64,25,'Posterior','start') +
+        line(w/2+28,21,w/2+52,21,curve,2.5) + label(w/2+58,25,'q','start') +
+        density(m,curve) + density(1,accent,dashed) + line(16,164,w-16,164) +
+        seq(5,i=>label(x(i-1),185,fmt(i-1,0))) + label(w-12,185,'z'));
+      // X|z ~ N(theta*z, 1) at theta=2, x=2.5. Only the proposal mean changes.
+      fig.stats(['Relative variance',fmt(Math.expm1(2*gap),3)],
+        ['Unweighted gradient',fmt(2.5*m-2*(m*m+.2),3)],['ELBO gap',fmt(gap,3)+' nats']);
+    });
+  }
+
   function elboGap() {
     const fig = setup('elbo-gap','A fixed standard normal posterior and an adjustable Gaussian encoder. The KL divergence is the distance between the ELBO and log evidence below.');
     const mu = fig.slider('Encoder mean',-2.5,2.5,.05,1.5);
@@ -392,6 +418,7 @@
   decoderNoise();
   logBias();
   importanceWeights();
+  if (document.getElementById('posterior-roles')) posteriorRoles();
   elboGap();
   fixedNoise();
   latentFaces();

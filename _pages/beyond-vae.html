@@ -36,7 +36,7 @@ excerpt: "From rate and distortion to importance weighting, flows, hierarchical 
 <p>We train two models. The first assigns a different code to each portrait and reconstructs both perfectly. The second ignores its input, flips a fair coin and displays one of the two portraits. <strong>Both models attain the best possible ELBO.</strong> How can we tell them apart?</p>
 <p>This note builds on <a href="/teaching/vae/">Variational Autoencoder</a>. We will keep returning to the same three questions. What does the code remember about this particular face? How do we infer its value? Where does a new code come from at generation time?</p>
 <h3>The cost of sending one image</h3>
-<p>In the <a href="/teaching/vae/#section-8">first lecture</a> we maximized the evidence lower bound for an observation <span class="tex">x</span>. Here we average its negative over the data distribution <span class="tex">P_0</span>. Let <span class="tex">X\sim P_0</span> and then <span class="tex">Z\sim q_\phi(z\mid X)</span>. We measure costs in nats, using natural logarithms.</p>
+<p>In the <a href="/teaching/vae/#section-9">first lecture</a> we maximized the evidence lower bound for an observation <span class="tex">x</span>. Here we average its negative over the data distribution <span class="tex">P_0</span>. Let <span class="tex">X\sim P_0</span> and then <span class="tex">Z\sim q_\phi(z\mid X)</span>. We measure costs in nats, using natural logarithms.</p>
 <div class="tex">\begin{aligned}
 -\mathbb E_X\mathcal L(\theta,\phi;X)
 &amp;=\underbrace{\mathbb E_{X,Z}[-\log p_\theta(X\mid Z)]}_{\text{distortion }D}\\

@@ -17,17 +17,17 @@
   <link rel="stylesheet" href="{{ base_path }}/assets/css/sections.css">
   {% endunless %}
   {% if page.lecture or page.url == "/teaching/" %}
-  <link rel="stylesheet" href="{{ base_path }}/assets/css/teaching.css?v=6">
+  <link rel="stylesheet" href="{{ base_path }}/assets/css/teaching.css?v=7">
   {% endif %}
   {% if page.lecture %}
   <link rel="stylesheet" href="{{ base_path }}/assets/vendor/katex/katex.min.css">
   <script defer src="{{ base_path }}/assets/vendor/katex/katex.min.js"></script>
   <link rel="stylesheet" href="{{ base_path }}/assets/css/vae-figures.css">
-  <script defer src="{{ base_path }}/assets/js/vae-figures.js?v=2"></script>
+  <script defer src="{{ base_path }}/assets/js/vae-figures.js?v=3"></script>
   {% if page.advanced_vae %}
   <script defer src="{{ base_path }}/assets/js/beyond-vae.js"></script>
   {% endif %}
-  <script defer src="{{ base_path }}/assets/js/lecture.js?v=2"></script>
+  <script defer src="{{ base_path }}/assets/js/lecture.js?v=3"></script>
   {% endif %}
 </head>
 <body id="top">
@@ -58,7 +58,18 @@
         {% if page.advanced_vae %}
         <img src="{{ base_path }}/images/beyond-vae.svg" width="430" height="184" alt="Rate and distortion, a continuous transformation and a discrete codebook.">
         {% else %}
-        <img src="{{ base_path }}/images/vae.svg" width="430" height="184" alt="Encoder, latent distribution and decoder">
+        <nav class="approaches" aria-label="Three approaches to the log likelihood">
+          <a href="#section-4.5" class="tex">\log p_\theta(x)</a>
+          <svg viewBox="0 0 64 108" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 54H64M12 54C38 54 24 18 52 18H64M12 54C38 54 24 90 52 90H64"/>
+            <circle cx="61" cy="18" r="3"/><circle cx="61" cy="54" r="3"/><circle cx="61" cy="90" r="3"/>
+          </svg>
+          <div>
+            <a href="#section-5">Estimate the value</a>
+            <a href="#section-6">Estimate the gradient</a>
+            <a href="#section-7">Optimize a bound</a>
+          </div>
+        </nav>
         {% endif %}
       </div>
     </div>

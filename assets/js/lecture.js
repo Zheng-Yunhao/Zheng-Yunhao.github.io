@@ -10,11 +10,22 @@
   links.forEach(link => link.addEventListener('click', () => {
     if (narrow.matches) guide.open = false;
   }));
+  const panel = guide.closest('.guide');
+  let current = -1;
   function track() {
     let active = 0;
     chapters.forEach((section,i) => {
       if (section.getBoundingClientRect().top <= 120) active = i;
     });
+    if (active === current) return;
+    current = active;
+    if (!narrow.matches && guide.open && panel.scrollHeight > panel.clientHeight) {
+      const item = links[active].getBoundingClientRect();
+      const box = panel.getBoundingClientRect();
+      if (item.top < box.top || item.bottom > box.bottom) {
+        panel.scrollTop += item.top - box.top - box.height / 2;
+      }
+    }
     links.forEach((link,i) => {
       if (i === active) link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');

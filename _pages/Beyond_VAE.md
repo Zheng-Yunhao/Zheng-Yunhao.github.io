@@ -10,7 +10,7 @@ This note builds on [Variational Autoencoder](/teaching/vae/). We will keep retu
 
 ### The cost of sending one image
 
-In the [first lecture](/teaching/vae/#section-8) we maximized the evidence lower bound for an observation $x$. Here we average its negative over the data distribution $P_0$. Let $X\sim P_0$ and then $Z\sim q_\phi(z\mid X)$. We measure costs in nats, using natural logarithms.
+In the [first lecture](/teaching/vae/#section-9) we maximized the evidence lower bound for an observation $x$. Here we average its negative over the data distribution $P_0$. Let $X\sim P_0$ and then $Z\sim q_\phi(z\mid X)$. We measure costs in nats, using natural logarithms.
 
 $$
 \begin{aligned}

@@ -88,8 +88,15 @@ def table(block):
     for row in rows:
         values = cells(row)
         assert len(values) == len(headings)
-        body_rows.append('<tr>'+''.join(f'<td>{inline(cell)}</td>' for cell in values)+'</tr>')
-    return f'<table><thead><tr>{head}</tr></thead><tbody>' + ''.join(body_rows) + '</tbody></table>'
+        if len(headings) > 2:
+            row = f'<th scope="row">{inline(values[0])}</th>'
+            row += ''.join(f'<td data-label="{escape(label)}"><span>{inline(cell)}</span></td>'
+                           for label, cell in zip(headings[1:], values[1:]))
+        else:
+            row = ''.join(f'<td>{inline(cell)}</td>' for cell in values)
+        body_rows.append(f'<tr>{row}</tr>')
+    style = ' class="comparison"' if len(headings) > 2 else ''
+    return f'<table{style}><thead><tr>{head}</tr></thead><tbody>' + ''.join(body_rows) + '</tbody></table>'
 
 def body(md):
     blocks = []
@@ -112,6 +119,8 @@ def body(md):
                 blocks.append(f'<figure class="illustration" id="{key}" aria-labelledby="{key}-title" hidden>'
                               f'<div class="fig-head"><strong id="{key}-title">{escape(title)}</strong></div>'
                               f'<div class="plot"></div><figcaption>{escape(caption)}</figcaption></figure>')
+            elif image := re.fullmatch(r'!\[([^\]]*)\]\((/images/[\w.-]+)\)', block):
+                blocks.append(f'<img class="diagram" src="{image[2]}" alt="{escape(image[1])}">')
             elif block.startswith('### '):
                 number = re.match(r'(\d+\.\d+)\s', block[4:])
                 anchor = f' id="section-{number[1]}"' if number else ''
@@ -154,13 +163,16 @@ def render(filename, slug, excerpt, extra=''):
     results.clear()
     results.update(re.findall(r'^\*\*((?:Theorem|Lemma|Corollary) \d+\.\d+)',source,re.M))
     toc, sections = [], []
-    chapters = re.split(r'^## (\d+)\. (.+)\n',rest,flags=re.M)
+    chapters = re.split(r'^(?:## (Part [IV]+\. .+)\n\n)?## (\d+)\. (.+)\n',rest,flags=re.M)
     assert not chapters[0].strip()
-    for number, name, md in zip(*[iter(chapters[1:])]*3):
+    for part, number, name, md in zip(*[iter(chapters[1:])]*4):
         assert int(number) == len(sections)+1
         anchor = 'section-'+number
+        label = f'<strong class="part">{escape(part)}</strong>' if part else ''
+        if label:
+            toc.append(label)
         toc.append(f'<a href="#{anchor}"><span>{int(number):02}</span>{escape(name)}</a>')
-        sections.append(f'<section class="chapter" id="{anchor}"><h2><span>{number}.</span> {escape(name)}</h2>\n{chapter(md)}</section>')
+        sections.append(f'<section class="chapter" id="{anchor}">{label}<h2><span>{number}.</span> {escape(name)}</h2>\n{chapter(md)}</section>')
 
     markup = '''---
 layout: profile
@@ -197,7 +209,7 @@ excerpt: "'''+excerpt+'''"
 
 
 render('VAE_Tutorial.md', 'vae',
-       'From probability distributions to the Gaussian VAE, with proofs and PyTorch examples.')
+       'Three approaches to marginal likelihood lead to the VAE, with interactive examples, proofs and PyTorch code.')
 render('Beyond_VAE.md', 'beyond-vae',
        'From rate and distortion to importance weighting, flows, hierarchical VAEs, discrete codes and representation autoencoders.',
        '\nadvanced_vae: true')
