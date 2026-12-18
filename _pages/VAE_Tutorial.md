@@ -28,15 +28,13 @@ $$
 
 2. **Efficient sampling.** Once we have learned $\theta$, we want to generate new images by drawing $X_{\mathrm{new}}\sim P_\theta$.
 
-Suppose we have a dataset of human faces. Can our model generate a new face? Given a particular image from the dataset, can it evaluate the probability density at that image? A model may make the first task easy while the second remains difficult.
-
-By Section 4 we will have a model that can generate a face in two steps. Learning its parameters from the faces we have will leave us with one difficult integral. We will try three ways of handling this integral and see how they lead us to the variational autoencoder (VAE).
+The ability to sample from $P_\theta$ does not imply that we can evaluate its density. We first consider the sampling problem and then discuss how to estimate $\theta$ from the observations.
 
 **Notation.** We use $P$ for a distribution and $p$ for its density or probability mass function when it exists. We use $d$ for the dimension of the latent variable, $D$ for the dimension of an image, and $K$ for the number of Monte Carlo samples per image.
 
 ## 2. How to Sample from a Distribution
 
-A deterministic algorithm given the same input always returns the same output. To sample from a nondegenerate distribution, we need a source of randomness. How simple can this source be?
+A single uniform random variable suffices to sample from any probability distribution on a standard Borel space. For a distribution on the real line, this follows from the inverse distribution function construction.
 
 **Theorem 2.1 (Randomization lemma).** Let $P_0$ be a probability measure on a standard Borel space $\mathcal X$. There exists a measurable map $G:[0,1]\to\mathcal X$ such that
 
@@ -72,7 +70,7 @@ This proves the claim. $\square$
 
 The construction also works when $F$ has jumps. A jump of size $a$ assigns an interval of length $a$ to a single outcome. We never assumed that $P_0$ has a density.
 
-<!-- figure: inverse-sampling | From a uniform draw to three outcomes | Each dot marks the midpoint of one of 20 equal intervals. All points in the middle band map to B. Widening the band increases the probability of B by exactly the width added. -->
+<!-- figure: inverse-sampling | Inverse sampling for a discrete distribution | Each dot marks the midpoint of one of 20 equal intervals. All points in the middle band map to B. Widening the band increases the probability of B by exactly the width added. -->
 
 ### A Gaussian latent variable
 
@@ -92,13 +90,13 @@ $$
 
 Hence $\Phi(Z_1)\sim\mathcal U(0,1)$. Taking $G^*(z)=G(\Phi(z_1))$ in Theorem 2.1 gives the desired result. $\square$
 
-Corollary 2.2 guarantees that a measurable map exists. Whether a neural network can represent it and whether we can learn it from finitely many images are separate questions. We can try a neural network $G_\theta$ as our map. To sample from this model, we draw
+Corollary 2.2 gives a measurable map. It does not guarantee that a neural network can represent the map or that we can learn it from a finite sample. We can nevertheless try parameterizing the map by a neural network $G_\theta$ and drawing
 
 $$
 Z\sim\mathcal N(0,I_d),\qquad X=G_\theta(Z).
 $$
 
-In this model, $Z$ is a **latent variable** with standard Gaussian density $p(z)$. A real photograph comes with pixel values $x$. The idea that a hidden draw $z$ accounts for those pixels is a modeling assumption.
+We call $Z$ a **latent variable** and denote its standard Gaussian density by $p(z)$. For a real photograph, we observe only the pixels $x$. The assumption that a latent code $z$ generated them is part of the model.
 
 The model distribution $P_\theta$ is the **pushforward distribution** of the standard Gaussian under $G_\theta$,
 
@@ -116,19 +114,19 @@ $$
 
 Learning the generator means choosing $\theta$ so that this distribution is close to $P_0$.
 
-Two points are worth mentioning. First, the map need not be unique. Since $Z$ and $-Z$ have the same distribution, $G_\theta(Z)$ and $G_\theta(-Z)$ also have the same distribution.
+The distribution alone does not identify the map. For instance, $G_\theta(Z)$ and $G_\theta(-Z)$ have the same distribution since $Z$ and $-Z$ do.
 
-Second, the proof used only one Gaussian coordinate. Why would we ever use $d=128$? Section 3 shows what changes when we restrict the map to a class of continuous functions commonly used in neural networks.
+The proof of Corollary 2.2 used only one Gaussian coordinate. Why, then, would we use $d=128$? The distinction between measurable maps and the maps represented by ordinary neural networks will matter in Section 3.
 
 ## 3. Choosing a Discrepancy and a Generator
 
-### Which discrepancy should we use?
+### Maximum likelihood and the choice of discrepancy
 
-Even if we had never seen a real face, we could compute the Jacobian $J_\theta G_\theta(z)$ wherever the network is differentiable. For a small parameter change $\Delta\theta$, the product $J_\theta G_\theta(z)\,\Delta\theta$ predicts how the pixels of this generated face will change. Which changes bring the distribution of generated faces closer to $P_0$? We need a **training objective** to answer that question.
+For fixed $z$, the Jacobian $J_\theta G_\theta(z)$ describes the local dependence of the generated image on $\theta$. Wherever the network is differentiable, a small change $\Delta\theta$ in the parameters changes the image by approximately $J_\theta G_\theta(z)\,\Delta\theta$. We could compute this derivative without ever seeing a real image. To decide whether the change brings $P_\theta$ closer to $P_0$, we need a training objective.
 
 Our dataset contains images $x_i$ without paired latent codes $z_i$. One option is to compare real and generated samples directly using maximum mean discrepancy. Here we choose **maximum likelihood estimation (MLE)**. If the model admits a density, each observed image contributes $\log p_\theta(x_i)$ to the objective. In a latent variable model, the marginal density accounts for all possible codes, so we can score an image without choosing a code for it.
 
-For a gradient ascent step we need $\nabla_\theta\log p_\theta(x_i)$ or a suitable estimate of it. We can sometimes estimate this gradient without first computing $p_\theta(x_i)$ exactly. What discrepancy between distributions does this choice of objective minimize?
+A gradient ascent step requires an estimate of $\nabla_\theta\log p_\theta(x_i)$. As we will see in Section 6, it may be possible to estimate this gradient without evaluating $p_\theta(x_i)$ exactly.
 
 **Lemma 3.1 (Forward KL and maximum likelihood).** Suppose $p_0$ and $p_\theta$ are densities with respect to a common measure and the following expectations are finite. Then
 
@@ -161,13 +159,13 @@ $$
 \frac1N\sum_{i=1}^N\log p_\theta(x_i).
 $$
 
-**Why take the logarithm?** For one observation, maximizing its density or its log density gives the same answer. With several observations, summing densities changes the objective. The logarithm lets us add the contributions to the joint log likelihood. It also explains why knowing $p_0(x)$ is unnecessary. We only need samples from $P_0$.
+For a single observation, maximizing the density and maximizing its logarithm are equivalent. For independent observations, it is the product of the densities that we maximize. Taking logs turns this product into a sum. By Lemma 3.1 we need only samples from $P_0$ to estimate the part of the forward KL that depends on $\theta$.
 
 If we reverse the KL, the term $\mathbb E_{X\sim P_\theta}[\log p_0(X)]$ depends on $\theta$. We cannot drop it, and our dataset does not tell us how to evaluate $p_0$ at a generated image.
 
 For the rest of this note, we treat images as continuous observations in $\mathbb R^D$. For quantized pixels, one can instead specify a discrete observation model or add dequantization noise before fitting a continuous density.
 
-### Which transformation should we use?
+### Deterministic generators
 
 For the deterministic model $X=G_\theta(Z)$, knowing $Z=z$ determines the entire image. The conditional distribution is a point mass,
 
@@ -199,7 +197,7 @@ Hence the image of $[-R,R]^d$ has zero volume. Taking the countable union over p
 
 By construction, $\Pr(G(Z)\in G(\mathbb R^d))=1$. If $G(Z)$ had a density, integrating it over this set of zero volume would give zero. This is a contradiction. $\square$
 
-**What happens to maximum likelihood?** Suppose $P_0$ has a density with respect to $D$-dimensional Lebesgue measure. For each fixed $\theta$, let $S=G_\theta(\mathbb R^d)$. The model puts all its mass on $S$, while Theorem 3.2 gives $P_0(S)=0$. Thus
+To see the consequence for maximum likelihood, suppose $P_0$ has a density with respect to $D$-dimensional Lebesgue measure. For each fixed $\theta$, let $S=G_\theta(\mathbb R^d)$. The model puts all its mass on $S$, while Theorem 3.2 gives $P_0(S)=0$. Thus
 
 $$
 P_\theta(S)=1,\quad P_0(S)=0,
@@ -226,7 +224,7 @@ This leads to normalizing flows. Can we keep $d<D$ and still build a model with 
 
 ### 4.1 From a deterministic map to a conditional distribution
 
-In Section 3, choosing a latent code fixed every pixel of the image. We can express the same assumption in terms of a conditional distribution,
+The deterministic model of Section 3 can be written in terms of the conditional distribution of $X$ given $Z$,
 
 $$
 X=G_\theta(Z)\ \text{almost surely}
@@ -234,18 +232,18 @@ X=G_\theta(Z)\ \text{almost surely}
 P_\theta(\mathrm dx\mid z)=\delta_{G_\theta(z)}(\mathrm dx).
 $$
 
-The equality on the right holds for almost every $z$ under the prior. **Does a given code have to determine the entire image?**
+The conditional distribution on the right is a point mass for almost every $z$ under the prior. We can relax this assumption without sacrificing efficient sampling.
 
-For efficient generation, we only need two easy sampling steps. First draw a code from the prior. Then draw an image from the distribution specified by that code. If we choose a conditional distribution with a density, we can write the two steps as
+It suffices to be able to sample a code from the prior and then an image from its conditional distribution given that code. If the latter has a density, we can write
 
 $$
 Z\sim p(z),
 \allowbreak\qquad X\mid Z=z\sim p_\theta(x\mid z).
 $$
 
-This gives us a way to generate images. For maximum likelihood we must also be able to assign a density to an observed image $x$ when its code is unknown. Does a density for each conditional distribution suffice?
+For maximum likelihood, the code is unobserved. We therefore need the marginal density of $X$.
 
-### 4.2 When does the marginal density exist?
+### 4.2 Existence of the marginal density
 
 **Theorem 4.1 (Existence of a marginal density).** Suppose $Z$ has density $p(z)$. For almost every $z$ under the prior, suppose the conditional distribution of $X$ given $Z=z$ has a density $p_\theta(x\mid z)$ with respect to $D$-dimensional Lebesgue measure. Assume this density is jointly measurable in $(x,z)$. Then the marginal distribution of $X$ has density
 
@@ -271,11 +269,11 @@ $$
 
 The inner integral is a nonnegative measurable function of $x$. Taking $A=\mathbb R^D$ shows that it integrates to one. Since the identity holds for every $A$, this function is a density of $X$. $\square$
 
-Theorem 4.1 works even when $d<D$. Theorem 3.2 concerned images confined to the range of a low-dimensional map. Here, even at a fixed code, the conditional distribution can spread probability over a set of positive $D$-dimensional volume. The theorem guarantees existence. Whether the marginal density is positive at every image still depends on the conditional distribution we choose.
+The argument does not require $d\ge D$. In Theorem 3.2 all images lay in the range of a low-dimensional map. Here the conditional distribution can have a density on the image space even for a single fixed code. Whether the marginal density is positive everywhere depends on the choice of conditional distribution.
 
 ### 4.3 Choosing a conditional distribution
 
-What do we need from the distribution of images at a given code?
+The following requirements guide our choice of $p_\theta(x\mid z)$.
 
 1. It should have a density on the image space.
 2. We should be able to draw an image efficiently.
@@ -308,9 +306,9 @@ $$
 
 Each Gaussian assigns a positive density to every $x$, so their mixture does too. This removes the support obstruction in Section 3. The finiteness assumptions in Lemma 3.1 still require integrability.
 
-<!-- figure: decoder-noise | How noise gives a curve width | A one-dimensional latent variable traces the curve (z, sin 2z). As the noise scale changes, each dot keeps its latent draw and noise vector. At zero, every dot lies on the curve. Any positive scale gives a density over the entire plane. -->
+<!-- figure: decoder-noise | Gaussian noise in a two-dimensional example | A one-dimensional latent variable traces the curve (z, sin 2z). As the noise scale changes, each dot keeps its latent draw and noise vector. At zero, every dot lies on the curve. Any positive scale gives a density over the entire plane. -->
 
-### 4.4 Returning to maximum likelihood
+### 4.4 The maximum likelihood objective
 
 Combining the standard Gaussian prior with our conditional distribution gives the full generative model,
 
@@ -342,30 +340,28 @@ $$
 \log\int p_\theta(x_i\mid z)p(z)\,\mathrm dz.
 $$
 
-### 4.5 Three ways to approach the same integral
+### 4.5 Computing the marginal likelihood
 
-To generate a face, we draw one code and one noise vector. To score an observed face, we must account for all the codes that could have produced it. Fix one image $x$. Its contribution to the objective is
+Fix an observation $x$. Its contribution to the maximum likelihood objective is
 
 $$
 \log p_\theta(x)
 \allowbreak=\log\int p_\theta(x\mid z)p(z)\,\mathrm dz.
 $$
 
-We can draw from the prior and evaluate the integrand at any $z$. For a neural network decoder, we can rarely evaluate the integral exactly. What can we do with the operations we have?
+For a neural network decoder, we can evaluate the integrand at any given $z$, but the integral seldom has a closed form. The following sections consider how to optimize the objective under this restriction.
 
-1. **Estimate the value.** Can we approximate $p_\theta(x)$ well enough to take its logarithm and optimize the result? Section 5 studies how to choose the draws.
-2. **Estimate the gradient.** Can we estimate $\nabla_\theta\log p_\theta(x)$ directly, without computing the value of the objective? Section 6 starts by differentiating the integral.
-3. **Change the objective.** Can we find a lower bound on $\log p_\theta(x)$ that is easy to optimize? Section 7 asks how tight such a bound can be.
-
-Each section starts from this same expression. We will compare the three answers in Section 8.
+1. We can estimate $p_\theta(x)$ by Monte Carlo integration and take the logarithm of the estimate. Section 5 examines the resulting error and the choice of sampling distribution.
+2. For gradient ascent we only need $\nabla_\theta\log p_\theta(x)$. Section 6 derives an estimator by differentiating under the integral.
+3. In Section 7 we replace $\log p_\theta(x)$ by a lower bound and study the error introduced by this substitution.
 
 ## Part II. Three approaches
 
 ## 5. Estimating the Likelihood
 
-Suppose we can write down a differentiable estimate of the integral in Section 4.5. Automatic differentiation can then give us the gradient of its logarithm. How accurately must we estimate the integral for this to work?
+The integral in Section 4.5 is an expectation under the prior. Replacing this expectation by a sample average gives a differentiable approximation to the likelihood. We can then take its logarithm and apply backpropagation.
 
-### 5.1 Monte Carlo under the prior
+### 5.1 Monte Carlo estimation under the prior
 
 Fix $x$ and $\theta$. The marginal likelihood is the prior expectation of $p_\theta(x\mid Z)$.
 
@@ -388,9 +384,9 @@ $$
 
 The strong law of large numbers applies because the summands are independent, identically distributed, nonnegative and have finite mean. The logarithm is continuous at $p_\theta(x)>0$, so the log estimate also converges almost surely. $\square$
 
-### 5.2 Log bias and parameter consistency
+### 5.2 Log likelihood bias and parameter consistency
 
-**What happens at finite $K$?** The objective uses the logarithm of the estimate. By Jensen's inequality, whenever the log estimate is integrable,
+For finite $K$, the logarithm can introduce a bias. If the log estimate is integrable, Jensen's inequality gives
 
 $$
 \mathbb E[\log\hat p_{\theta,K}(x)]
@@ -400,9 +396,9 @@ $$
 
 The logarithm is strictly concave, so equality requires the estimate to be constant almost surely. Otherwise the log likelihood estimate is biased downward.
 
-<!-- figure: log-bias | Why the log estimate is biased | Suppose a likelihood estimate is equally likely to be 0.1 or 0.9. Averaging first puts us on the curve at 0.5. Taking logs first puts us halfway along the chord. The vertical gap measures how far the expected log estimate falls below the log of the mean. -->
+<!-- figure: log-bias | Bias of the log likelihood estimate | Suppose the likelihood estimate takes the values 0.1 and 0.9 with equal probability. At 0.5 the curve gives the log of the mean and the midpoint of the chord gives the mean of the logs. Their vertical separation is the magnitude of the bias. -->
 
-How large is the bias? Expand the logarithm of the sample average about $p_\theta(x)$. The linear term has expectation zero by unbiasedness. Keeping the quadratic term gives
+To estimate the size of the bias, expand the logarithm of the sample average about $p_\theta(x)$. The linear term has expectation zero by unbiasedness. Keeping the quadratic term gives
 
 $$
 \mathbb E\!\left[\log\hat p_{\theta,K}(x)\right]
@@ -420,9 +416,9 @@ $$
 
 This follows from the third derivative $2/t^3$ of $\log t$ on $[1-a,1+a]$. When the estimate is close to zero relative to $p_\theta(x)$, the logarithm can be very negative. Unbiasedness alone gives no such error control.
 
-**Fix $x,\theta$ and increase $K$.** Lemma 5.1 tells us that one image's estimated contribution converges to its exact value. What if we keep the computational budget per image fixed and collect more images instead?
+In Lemma 5.1 we held $x$ and $\theta$ fixed and let $K$ tend to infinity. In a statistical estimation problem we often have a different limit in mind. We collect more observations while keeping the number of draws per observation fixed.
 
-**Fix $K$ and increase $N$.** For each observation $X_i$, draw a fresh batch $Z_{i,1:K}$ from the prior. All these draws are independent of each other and of the data. Use each image’s own batch to evaluate its likelihood estimate. For each fixed $\theta$, if the log estimate is integrable, the strong law gives
+For each observation $X_i$, draw a fresh batch $Z_{i,1:K}$ from the prior, independently across observations and independently of the data. Fix $K$ and $\theta$. If the log estimate is integrable, the strong law gives
 
 $$
 \frac1N\sum_{i=1}^N\log\hat p_{\theta,K}(X_i)
@@ -479,11 +475,11 @@ $$
 \allowbreak\xrightarrow[N\to\infty]{\mathrm{a.s.}}0.
 $$
 
-The strong law gives both limits since $\mathbb E[X_i^2]=5$, $\mathbb E[Z_i^2]=1$ and independence gives $\mathbb E[X_iZ_i]=0$. The failure at $K=1$ shows that a fixed $K$ **cannot guarantee parameter consistency**. Other models or choices of $K$ may behave differently.
+Both limits follow from the strong law since $\mathbb E[X_i^2]=5$, $\mathbb E[Z_i^2]=1$ and $\mathbb E[X_iZ_i]=0$ by independence. Thus even when the model is correctly specified, fixing $K$ need not give a consistent parameter estimate.
 
-### 5.3 How many draws do we need?
+### 5.3 Relative variance
 
-An absolute error of $10^{-8}$ tells us little unless we know the scale of $p_\theta(x)$. To understand the relative variance, compare each conditional density with the marginal density. Bayes' rule introduces the **posterior distribution**,
+The scale of $p_\theta(x)$ can vary considerably with $x$. We therefore measure the variance of the estimate relative to $p_\theta(x)^2$. By Bayes' rule the **posterior distribution** of $Z$ given $X=x$ has density
 
 $$
 p_\theta(z\mid x)=\frac{p(z)p_\theta(x\mid z)}{p_\theta(x)}.
@@ -496,7 +492,7 @@ $$
 =\frac{p_\theta(z\mid x)}{p(z)}.
 $$
 
-The left side asks how well $z$ explains $x$ relative to an average prior draw. The right side tells us how much observing $x$ changes the density at $z$. For a region $A$, the posterior probability $\int_A p_\theta(z\mid x)\,\mathrm dz$ is the fraction of the integral for $p_\theta(x)$ contributed by $A$.
+For a region $A$, the posterior probability $\int_A p_\theta(z\mid x)\,\mathrm dz$ is the fraction of the integral for $p_\theta(x)$ contributed by $A$. This relates the variance of the Monte Carlo estimate to the difference between the posterior and the prior.
 
 **Theorem 5.3 (Relative variance under the prior).** For independent prior draws with $\mathbb E_{Z\sim p(z)}[p_\theta(x\mid Z)^2]<\infty$,
 
@@ -526,11 +522,9 @@ $$
 
 The last integral is precisely the definition of the Pearson $\chi^2$ divergence from the posterior to the prior. $\square$
 
-A prior draw may produce a realistic smiling face while assigning a very low density to **the particular face in the observed image**, which might show a different expression or head pose. If most of the posterior mass lies in a region rarely visited by the prior, a few draws from that region account for most of the integral.
+For example, suppose the observed face is in profile. A code that produces a realistic frontal view may still give a very small conditional density at this particular image. If the prior rarely generates profiles, most of the sum may come from just a few draws.
 
-The formula tells us what matters. Doubling $K$ halves the relative variance. How large $K$ needs to be depends on **the mismatch between the prior and the posterior**.
-
-**How much would increasing $K$ cost?** For fixed $x$ and $\theta$, the mean squared error of the unbiased likelihood estimate equals its variance. For a tolerance $\varepsilon>0$, Theorem 5.3 gives the following requirement on the relative root mean squared error,
+Doubling $K$ halves the relative variance. Since the estimator is unbiased, its mean squared error equals its variance. For a prescribed relative root mean squared error $\varepsilon>0$, Theorem 5.3 gives
 
 $$
 \frac{\sqrt{\mathbb E[(\hat p_{\theta,K}(x)-p_\theta(x))^2]}}{p_\theta(x)}
@@ -539,11 +533,11 @@ $$
 K\ge\frac{\chi^2(p_\theta(z\mid x)\|p(z))}{\varepsilon^2}.
 $$
 
-If the prior rarely visits the codes that explain this image, the required $K$ can be enormous. Could we draw more often from the regions that contribute most to the integral?
+When the posterior is concentrated in a region of small prior probability, this requirement can make sampling from the prior impractical.
 
 ### 5.4 Importance sampling
 
-For this particular $x$, choose a density $q(z)$ that we can sample from and evaluate. Drawing more often from some regions changes their contribution to an average. Dividing by the sampling density corrects this change.
+For a fixed observation $x$ we can choose a proposal density $q(z)$ that assigns more mass to this region. We assume that we can sample from $q$ and evaluate its density. To compensate for the change in sampling distribution, we divide the joint density by $q(z)$ at each draw.
 
 **Theorem 5.4 (Importance sampling).** Suppose $q(z)>0$ wherever $p_\theta(z\mid x)>0$, up to sets of measure zero. For independent draws $Z_1,\ldots,Z_K$ from $q$, the sample average
 
@@ -576,11 +570,11 @@ $$
 
 Averaging $K$ independent weights divides the variance by $K$. If the second moment is infinite, the average still has infinite second moment since the weights are nonnegative. $\square$
 
-Taking $q(z)=p(z)$ gives Theorem 5.3. Changing $q$ leaves the likelihood unchanged and can change the cost of estimating it dramatically.
+The choice $q(z)=p(z)$ recovers Theorem 5.3.
 
-### 5.5 Which proposal minimizes the variance?
+### 5.5 The optimal proposal
 
-The integral in the proof is nonnegative. It vanishes exactly when the proposal equals the **posterior** almost everywhere. With this choice every draw gives the same answer,
+The integral in the proof of Theorem 5.4 vanishes precisely when the proposal agrees with the posterior almost everywhere. In that case a single weight gives the exact marginal likelihood,
 
 $$
 q(z)=p_\theta(z\mid x)
@@ -589,17 +583,17 @@ q(z)=p_\theta(z\mid x)
 \quad\text{almost surely}.
 $$
 
-<!-- figure: importance-weights | When one draw carries most of the weight | The posterior is standard normal. The proposal has unit variance and a movable mean. Each bar shows one draw’s share of the total weight. Move the mean to zero and all 32 shares become equal. -->
+<!-- figure: importance-weights | Normalized importance weights | The posterior is standard normal. The proposal has unit variance and a movable mean. Each bar shows one draw’s share of the total weight. Move the mean to zero and all 32 shares become equal. -->
 
-Why can't we use this zero-variance estimate immediately? To evaluate the weight we need the proposal's density at the draw. For the optimal proposal this is $p_\theta(x,z)/p_\theta(x)$, whose normalizing constant is the very integral we wanted. We can compute the relative shares shown above because a common factor cancels. Those shares alone cannot tell us the value of the integral.
+There is a difficulty with using this proposal. To evaluate its density $p_\theta(x,z)/p_\theta(x)$ at a draw, we would already have to know the marginal likelihood. The normalizing constant cancels in the relative weights shown in the figure, but these determine only the proportions in which the draws contribute to the sum.
 
-The posterior tells us **where to sample** for efficient likelihood estimation. To use this strategy we can seek a tractable proposal close to it.
+For this reason we look for a proposal with a tractable density that approximates the posterior in the $\chi^2$ divergence of Theorem 5.4.
 
 ## 6. Estimating the Gradient
 
-Return to the maximum likelihood objective in Section 4.5. Suppose we never report the value of the objective. Can we still take a step uphill?
+Gradient ascent on the objective in Section 4.5 requires the derivative of the log likelihood. We can derive an estimator for this derivative directly from the integral representation of the likelihood.
 
-### 6.1 Differentiate the integral
+### 6.1 Differentiation under the integral
 
 In **stochastic gradient ascent**, we can pick one image uniformly from the dataset and take a small step along its log likelihood gradient. The expectation of this gradient over the choice of image equals the gradient of the empirical objective. For the chosen $x$, we therefore need to compute or estimate
 
@@ -647,9 +641,9 @@ For a nonlinear decoder, the two expectations usually have no convenient closed 
 
 Throughout this and the remaining sections, densities have fixed support and are positive where we take logarithms. We assume finite expectations unless stated otherwise. Whenever we differentiate an integral, we assume the derivatives are locally bounded in the parameter by an integrable function, so that differentiation under the integral is valid.
 
-### 6.2 Two sample averages, one gradient estimate
+### 6.2 Monte Carlo estimation of the gradient
 
-Draw $Z_1,\ldots,Z_K$ independently from the prior. Use the **same draws** in the numerator and denominator of Section 6.1. Since these draws are independent of $\theta$, we can differentiate the sample average from Section 5.1 with them held fixed. The two approaches give exactly the same result,
+Draw $Z_1,\ldots,Z_K$ independently from the prior and use the same draws to estimate both expectations in Section 6.1. The prior is fixed, so we can hold the draws fixed when differentiating with respect to $\theta$. It follows that
 
 $$
 \frac{\frac1K\sum_{k=1}^K\nabla_\theta p_\theta(x\mid Z_k)}
@@ -657,7 +651,7 @@ $$
 \allowbreak=\nabla_\theta\log\hat p_{\theta,K}(x).
 $$
 
-We could have approximated the integral and differentiated its logarithm, or differentiated first and approximated both expectations. This equality holds for each batch of draws, even for $K=1$. It says nothing yet about unbiasedness for $\nabla_\theta\log p_\theta(x)$.
+Thus for any given sample, taking the ratio of the two averages gives exactly the gradient obtained by differentiating the log of the Monte Carlo estimate in Section 5.1. The common estimate may still be biased for $\nabla_\theta\log p_\theta(x)$.
 
 **Lemma 6.1 (Normalized weights).** Suppose $p_\theta(x\mid z)>0$ is differentiable in $\theta$ and the prior is fixed. Then
 
@@ -686,7 +680,7 @@ $$
 
 Substituting and distributing the denominator across the sum gives the result. $\square$
 
-**Fix $x$ and $\theta$, and increase $K$.** Assume $0<p_\theta(x)<\infty$, $\mathbb E_{p(z)}\|\nabla_\theta p_\theta(x\mid Z)\|<\infty$, and that we may differentiate under the integral. Divide both sums in the proof by $K$. By the strong law, the numerator converges almost surely to $\nabla_\theta p_\theta(x)$ and the denominator to $p_\theta(x)$. The limit of the ratio is therefore
+For fixed $x$ and $\theta$, assume $0<p_\theta(x)<\infty$, $\mathbb E_{p(z)}\|\nabla_\theta p_\theta(x\mid Z)\|<\infty$, and that we may differentiate under the integral. Divide both sums in the proof by $K$. By the strong law, the numerator converges almost surely to $\nabla_\theta p_\theta(x)$ and the denominator to $p_\theta(x)$. The limit of the ratio is therefore
 
 $$
 \nabla_\theta\log\hat p_{\theta,K}(x)
@@ -716,9 +710,9 @@ Thus $1\le\mathrm{ESS}\le K$. If the weight is divided equally among a subset of
 
 The ESS only describes the weights we have observed. All $K$ draws could miss an important region and still have similar weights.
 
-### 6.3 Can we write the gradient as one expectation?
+### 6.3 Fisher's identity
 
-In Section 6.1, replace the derivative of the conditional density by the density times its log derivative. The density can then join the prior inside the integral. Which distribution do we get after dividing by $p_\theta(x)$?
+The ratio in Section 6.1 can also be written as a single expectation. The denominator $p_\theta(x)$ is the normalizing constant of the posterior.
 
 **Theorem 6.2 (Fisher's identity).** For a fixed prior $p(z)$ and $p_\theta(x)>0$,
 
@@ -738,9 +732,7 @@ $$
 
 By Bayes' rule the fraction is exactly the posterior density $p_\theta(z\mid x)$. $\square$
 
-A small region around $z$ contributes approximately $p(z)p_\theta(x\mid z)\,\mathrm dz$ to the marginal density. Dividing by $p_\theta(x)$ gives its share of the total. The relative change in the total is the average relative change of its contributions, weighted by these shares.
-
-This explains the normalized weights in Lemma 6.1. Bayes' rule gives
+The normalized weights in Lemma 6.1 have a similar interpretation. By Bayes' rule,
 
 $$
 \frac{p_\theta(x\mid Z_k)}{\sum_{j=1}^K p_\theta(x\mid Z_j)}
@@ -749,9 +741,9 @@ $$
 {\sum_{j=1}^K p_\theta(Z_j\mid x)/p(Z_j)}.
 $$
 
-The common factor $p_\theta(x)$ cancels. By weighting the prior draws this way, we were already trying to average the conditional log-density gradients under the posterior.
+The common factor $p_\theta(x)$ cancels. The normalized weights therefore correct for having drawn the codes from the prior when the expectation in Theorem 6.2 is under the posterior.
 
-This identity is special to the derivative of the log. To see what happens if we average the conditional density itself under the posterior, substitute Bayes' rule and expand the second moment,
+It is worth checking what happens if we also use posterior draws to average the conditional density itself. Substituting Bayes' rule gives
 
 $$
 \mathbb E_{Z\sim p_\theta(z\mid x)}[p_\theta(x\mid Z)]
@@ -791,9 +783,9 @@ $$
 
 The $K$ terms are identical, leaving the factor $1/K$. $\square$
 
-Notice that $p_\theta(z\mid x)$ depends on $\theta$. We have already taken the derivative in Theorem 6.2. At the current value of $\theta$, we only need to estimate the resulting expectation.
+Although $p_\theta(z\mid x)$ depends on $\theta$, Theorem 6.2 has already accounted for this dependence. To estimate the gradient at the current parameter value, we simply average the conditional log likelihood gradients over posterior draws.
 
-**What must we know about the posterior?** An exact draw suffices for an unbiased gradient estimate. We never evaluate its normalized density. In Section 5.5 the same draw alone would be insufficient to evaluate the importance weight.
+In particular, a single exact posterior draw suffices for an unbiased gradient estimate. This is an important distinction from Section 5.5, where we needed the value of the normalized posterior density at the draw.
 
 For example, a Metropolis–Hastings sampler can use the ratio
 
@@ -804,15 +796,13 @@ $$
 
 The unknown normalizing constant cancels. This makes Markov chain Monte Carlo (MCMC) possible, but running a chain for each image while $\theta$ keeps changing can be expensive. A short chain started away from equilibrium can give biased estimates. Even at equilibrium, correlated draws change the covariance calculation in Corollary 6.3.
 
-Here the posterior tells us **which distribution to average over**. The challenge is to obtain draws from it efficiently.
-
 ## 7. Variational Inference
 
-Return once more to Section 4.5. Suppose we are willing to change the objective. Can we get a lower bound on $\log p_\theta(x)$ that we can evaluate by averaging simple terms? How much do we lose by maximizing it?
+Jensen's inequality gives a lower bound on the log likelihood in Section 4.5. The bound depends on the distribution used to express the marginal likelihood as an expectation. We can therefore optimize over this distribution as well as over the model parameters.
 
-### 7.1 Move the logarithm inside
+### 7.1 The evidence lower bound
 
-Fix $x$ and $\theta$ with $0<p_\theta(x)<\infty$. Choose any density $q(z)$ positive on the same support as $p_\theta(x,z)$ as a function of $z$, up to null sets. Assume the log ratio below is integrable under $q$. The choice of $q$ can depend on this image.
+Fix $x$ and $\theta$ with $0<p_\theta(x)<\infty$. Let $q(z)$ be any density such that $q(z)>0$ if and only if $p_\theta(x,z)>0$, up to null sets. We allow $q$ to depend on $x$ and assume the log ratio below is integrable under $q$.
 
 Multiply and divide the integrand by $q(z)$. Since the logarithm is concave, Jensen's inequality gives
 
@@ -829,11 +819,11 @@ $$
 \allowbreak=\mathbb E_q\!\left[\log\frac{p_\theta(x,Z)}{q(Z)}\right].
 $$
 
-If we can sample from $q$ and evaluate its density, a single draw gives an unbiased estimate of this bound. An individual draw can land above the log evidence. The inequality holds in expectation.
+A single draw from $q$ gives an unbiased estimate of the ELBO. The log weight for a particular draw may exceed the log evidence. The bound applies to its expectation.
 
-### 7.2 How tight is the bound?
+### 7.2 The variational gap
 
-The left side of Jensen's inequality has the same value for every admissible $q$. The right side changes with $q$. To find out how, factor the joint density in the opposite order, conditioning on the image.
+The log likelihood is independent of $q$. To compute the gap, factor the joint density by conditioning on $x$.
 
 **Lemma 7.1 (Exact gap).** Under the conditions of Section 7.1,
 
@@ -852,9 +842,9 @@ $$
 
 The integral is the claimed KL divergence. $\square$
 
-### 7.3 Optimizing over distributions
+### 7.3 Optimization over densities
 
-For fixed $\theta$, imagine that we can vary the entire density $q$. How close can the bound get?
+For fixed $\theta$, Lemma 7.1 allows us to maximize the bound over all admissible densities $q$.
 
 **Theorem 7.2 (Variational representation of the log likelihood).** Over all densities satisfying Section 7.1,
 
@@ -867,59 +857,61 @@ The unique maximizer, up to equality almost everywhere, is $q(z)=p_\theta(z\mid 
 
 *Proof.* By Lemma 7.1, maximizing the bound is equivalent to minimizing the KL divergence to the posterior. This divergence is nonnegative and vanishes only when the two densities agree almost everywhere. The posterior itself is admissible since the log ratio in Section 7.1 is then the finite constant $\log p_\theta(x)$. It attains the supremum. $\square$
 
-This is the **variational** step. We have expressed a number as the optimum of a functional whose argument is a probability density. Restricting the search to a tractable family gives us a way to approximate the posterior by optimizing the bound, even when we cannot evaluate the gap.
+The term **variational** refers to the optimization over densities. If we restrict $q$ to a family in which sampling and density evaluation are feasible, we can fit an approximate posterior by maximizing the ELBO. This requires no evaluation of the posterior density itself.
 
 ## Part III. Inference and learning
 
-## 8. One Posterior, Three Roles
+## 8. The Posterior Distribution
 
-We set out to score one face, decide how to change the decoder, or find a simpler objective. Why did all three calculations pick out the same distribution?
+For fixed $x$, Bayes' rule gives $p_\theta(x,z)=p_\theta(x)p_\theta(z\mid x)$. The importance weight under a proposal $q$ is therefore proportional to the ratio of the posterior density to the proposal density. The constant of proportionality is the marginal likelihood.
 
-| Question | Likelihood | Gradient | Variational inference |
+| Method | Likelihood estimation | Gradient estimation | Variational inference |
 | --- | --- | --- | --- |
 | Quantity | $p_\theta(x)$ | $\nabla_\theta\log p_\theta(x)$ | $\mathcal L(\theta,q;x)$ |
-| Tool | Importance sampling | Fisher's identity | Jensen's inequality |
-| Role of $p_\theta(z\mid x)$ | Best proposal | Distribution of the draws | Best choice of $q$ |
-| Ideal result | Zero variance | Unbiased gradient | Exact log likelihood |
-| What is hard? | Evaluating the normalized density | Drawing exact samples | Optimizing over all densities |
+| Derivation | Importance sampling | Fisher's identity | Jensen's inequality |
+| Role of $p_\theta(z\mid x)$ | Optimal proposal | Sampling distribution | Maximizer of the ELBO |
+| Result | Zero variance | Unbiased gradient estimate | Equality in the bound |
+| Difficulty | Evaluating the normalized density | Sampling from the posterior | Optimizing over all densities |
 
-### 8.1 What does one latent code contribute?
+### 8.1 Expectations under a proposal distribution
 
-The joint density $p_\theta(x,z)$ tells us how much a neighborhood of $z$ contributes to the integral. Dividing by the total contribution $p_\theta(x)$ gives the posterior density. The three calculations use these same shares in different ways.
+Let $q$ satisfy the assumptions of Section 7.1. We can write the likelihood, its log derivative and the variational bound in terms of expectations under $q$.
 
-Fix $x$ and a density $q$ as in Section 7.1. For this comparison, write the importance weight and the conditional log likelihood gradient as
+Denote the importance weight and the conditional log likelihood gradient by
 
 $$
 W(z)=\frac{p_\theta(x,z)}{q(z)},
 \allowbreak\qquad s_\theta(z)=\nabla_\theta\log p_\theta(x\mid z).
 $$
 
-**I. Estimate the likelihood.** Average the contributions after correcting for how often $q$ visits each region. By Theorem 5.4,
+By Theorem 5.4, the expected importance weight is the marginal likelihood,
 
 $$
 p_\theta(x)=\mathbb E_q[W(Z)].
 $$
 
-**II. Estimate the gradient.** Fisher's identity averages $s_\theta$ under the posterior. To use draws from $q$, multiply by $p_\theta(z\mid x)/q(z)=W(z)/p_\theta(x)$. This gives
+To write the posterior expectation in Fisher's identity as an expectation under $q$, we multiply the integrand by $p_\theta(z\mid x)/q(z)=W(z)/p_\theta(x)$. Substituting the expression above for the denominator gives
 
 $$
 \nabla_\theta\log p_\theta(x)
 \allowbreak=\frac{\mathbb E_q[W(Z)s_\theta(Z)]}{\mathbb E_q[W(Z)]}.
 $$
 
-Replacing both expectations by sample averages gives a ratio that is generally biased at finite $K$. For $q(z)=p(z)$ this is precisely the estimator in Section 6.2.
+Replacing the two expectations by sample averages gives a ratio that is generally biased for finite $K$. Taking $q(z)=p(z)$ recovers the estimator in Section 6.2.
 
-**III. Optimize a bound.** Move the logarithm inside the first expectation. By Section 7.1,
+The expected log weight is the ELBO of Section 7.1,
 
 $$
 \mathcal L(\theta,q;x)=\mathbb E_q[\log W(Z)].
 $$
 
-Now set $q$ to the posterior. **Every weight equals $p_\theta(x)$.** The likelihood estimate has zero variance. The weights in the gradient cancel, leaving an ordinary posterior average. Jensen's inequality becomes an equality, so the bound is tight. The gradient can still fluctuate because $s_\theta(Z)$ varies with the draw.
+When $q$ is the posterior, $W(Z)=p_\theta(x)$ almost surely. The likelihood estimate then has zero variance and Jensen's inequality holds with equality. In the gradient estimate the common weight cancels. The remaining average of $s_\theta(Z)$ is unbiased, but its variance need not be zero.
 
-### 8.2 Can a wrong distribution give the right gradient?
+### 8.2 Equality of the gradients
 
-Take the Gaussian example from Section 5.2 at $\theta=2$ and observe $x=2.5$. Completing the square gives
+Replacing the posterior in Fisher's identity by $q$ leaves the gradient unchanged whenever $s_\theta(Z)$ has the same expectation under both distributions. This condition is weaker than equality of the distributions.
+
+To see this, take the model in Section 5.2 with $\theta=2$ and $x=2.5$. Completing the square gives
 
 $$
 p_\theta(z\mid x)\propto
@@ -927,53 +919,53 @@ p_\theta(z\mid x)\propto
 \allowbreak\propto\exp\!\left(-\frac52(z-1)^2\right).
 $$
 
-The posterior is $\mathcal N(1,1/5)$. Try $q=\mathcal N(m,1/5)$ and vary only its mean. The conditional gradient is $z(2.5-2z)$. Its average **without weight correction** is
+The posterior is $\mathcal N(1,1/5)$. Consider a proposal $q=\mathcal N(m,1/5)$ with the same variance. The conditional log likelihood gradient is $z(2.5-2z)$. If we omit the weights and average this gradient under $q$, its expectation is
 
 $$
 \mathbb E_q[s_\theta(Z)]
 \allowbreak=2.5m-2(m^2+1/5).
 $$
 
-At $m=1$ this gives the exact log likelihood gradient $0.10$. Can you find a second value of $m$ that gives the same answer?
+Substituting $m=1$ gives the exact log likelihood gradient $0.10$. Is this the only value of $m$ that gives the correct gradient?
 
-<!-- figure: posterior-roles | One proposal, three calculations | Move the mean of q. The first number is the relative variance of one importance weight. The middle number averages the conditional gradient under q without weights. The last is the gap to the log evidence. All three values are exact. -->
+<!-- figure: posterior-roles | Effect of the proposal mean | The dashed curve is the posterior. Vary the mean of q while keeping its variance fixed at 1/5. The values below the plot give the relative variance of a single importance weight, the mean conditional gradient under q and the gap between the log likelihood and the ELBO. -->
 
-At $m=0.25$ the unweighted average also equals $0.10$, even though the two densities differ. The other two calculations detect the difference. For these equal-variance Gaussians, integrating the log density ratio gives a gap of $5(m-1)^2/2$ nats. Completing the square in the second moment of the density ratio gives a relative variance of $\exp(5(m-1)^2)-1$. Both vanish only at $m=1$. Matching one average tells us less than matching the distribution.
+At $m=0.25$ the quadratic again gives $0.10$. Thus agreement of the gradients at a particular parameter value does not imply that $q$ is the posterior. For these Gaussians the KL gap is $5(m-1)^2/2$ nats. Completing the square in the second moment of the density ratio gives a relative variance of $\exp(5(m-1)^2)-1$. Both quantities vanish only at $m=1$.
 
-What if we used one prior draw, as in Section 6.2? Its normalized weight would be one. Under the standard normal prior the mean of $Z(2.5-2Z)$ is $-2$. In this example the expected update would even point in the wrong direction.
+For comparison, take a single prior draw in Section 6.2. Its normalized weight is one. Under the standard normal prior the expectation of $Z(2.5-2Z)$ is $-2$, so the expected update has the opposite sign to the exact gradient.
 
-### 8.3 Learning to infer a code
+### 8.3 The encoder
 
-So far we have fixed one face. For a different face the integral will concentrate on different codes. Must we fit a new distribution from scratch every time?
+The maximization over $q$ in Section 7.3 is specific to the observation $x$. If we fit a separate variational distribution for each $x_i$, we must solve another optimization problem for every new observation.
 
-We can train one neural network to take an image $x$ and return the parameters of a distribution over codes,
+We can instead fit a single neural network that takes $x$ as input and returns the parameters of an approximate posterior,
 
 $$
 q_\phi(z\mid x)\approx p_\theta(z\mid x).
 $$
 
-We call this network the **encoder**. The decoder maps a code to the parameters of a distribution over images. The encoder goes in the other direction and describes which codes could plausibly explain a given image.
+This network is called the **encoder**. For example, with a Gaussian approximation its outputs specify a mean and a covariance for the latent code given the image. The decoder in Section 4 specifies the conditional distribution of the image given the code.
 
 ![The encoder maps an image to a distribution over codes. A sampled code passes through the decoder.](/images/vae.svg)
 
-All images share the parameters $\phi$. Once learned, a single forward pass gives us an approximate posterior for a new image. This is called **amortized inference**. What should we optimize to learn $\phi$ along with $\theta$?
+The parameters $\phi$ are shared across observations. After training, evaluating the network once gives the parameters of the approximate posterior for a new image. This is known as **amortized inference**.
 
-## 9. Why Optimize the ELBO?
+## 9. Training with the ELBO
 
-Each route suggests a possible algorithm. We could use the encoder as a proposal for likelihood estimation, use it to initialize a Markov chain for gradient estimation, or use it as the variational distribution. What does the third choice buy us?
+The choice of an encoder family does not determine how we should fit its parameters. We could use the encoder as a proposal for importance sampling or use a draw from it to initialize a Markov chain. Here we take $q_\phi(z\mid x)$ as the variational distribution in Section 7 and examine how the bound depends on $\phi$ and $\theta$.
 
-### 9.1 A training signal for the encoder
+### 9.1 Fitting the encoder
 
-Fix the decoder. Suppose the encoder covers the posterior for each $\phi$. The exact integral gives $p_\theta(x)$ for every choice of proposal, so
+Assume that the encoder density covers the posterior for every $\phi$. The importance sampling identity in Theorem 5.4 then gives
 
 $$
 \nabla_\phi\log\mathbb E_{Z\sim q_\phi(z\mid x)}
 \!\left[\frac{p_\theta(x,Z)}{q_\phi(Z\mid x)}\right]=0.
 $$
 
-Changing the proposal can change the variance of a Monte Carlo estimate. It cannot change the exact likelihood. To learn the proposal from this calculation we would need an additional criterion.
+Changing the proposal can reduce the variance of a Monte Carlo estimate, but the exact marginal likelihood is independent of $\phi$. Maximizing it therefore gives us no criterion for choosing among encoders.
 
-For the variational route, substitute the encoder for $q$ and write the resulting bound as $\mathcal L(\theta,\phi;x)$. Under the conditions of Lemma 7.1,
+The ELBO does depend on this choice. Substituting $q_\phi(z\mid x)$ for $q$ in Lemma 7.1 and writing the resulting bound as $\mathcal L(\theta,\phi;x)$, we have
 
 $$
 \mathcal L(\theta,\phi;x)
@@ -981,22 +973,22 @@ $$
 \allowbreak-D_{\mathrm{KL}}\!\left(q_\phi(z\mid x)\,\|\,p_\theta(z\mid x)\right).
 $$
 
-For fixed $\theta$, **maximizing the ELBO fits the encoder to the posterior**. We can evaluate the log weight using $p_\theta(x,z)$ and $q_\phi(z\mid x)$ even when we cannot evaluate the exact marginal likelihood or posterior density.
+For fixed $\theta$, an increase of one nat in the ELBO corresponds to a decrease of one nat in the KL divergence to the posterior.
 
-<!-- figure: elbo-gap | Closing the ELBO gap | For one observation, fix the log evidence at −2 and the posterior at the standard normal. Adjust the Gaussian encoder. Matching the means alone leaves a gap if the spreads differ. -->
+<!-- figure: elbo-gap | The ELBO for a Gaussian encoder | For one observation, fix the log evidence at −2 and the posterior at the standard normal. Adjust the Gaussian encoder. Matching the means alone leaves a gap if the spreads differ. -->
 
-Over the whole dataset, maximizing the average ELBO over $\phi$ is equivalent to minimizing
+Over the whole dataset, maximizing the average ELBO with respect to $\phi$ is equivalent to minimizing
 
 $$
 \frac1N\sum_{i=1}^N
 D_{\mathrm{KL}}(q_\phi(z\mid x_i)\|p_\theta(z\mid x_i)).
 $$
 
-We can optimize this bound using the joint density and the encoder density. Neither the marginal likelihood nor the normalized posterior needs to be evaluated.
+Evaluating this KL divergence would require the posterior density. To estimate the ELBO we need only the joint density $p_\theta(x,z)$ and the encoder density $q_\phi(z\mid x)$.
 
-### 9.2 A training signal for the decoder
+### 9.2 Fitting the decoder
 
-Now hold the encoder fixed. Which gradient will we get if we draw a code from it and update the decoder?
+Now fix $\phi$. Factoring the joint density as in Section 4 separates the term that depends on $\theta$ from the rest of the bound.
 
 **Lemma 9.1 (Reconstruction and prior KL).** If the prior is fixed and the encoder and decoder have separate parameters, then
 
@@ -1023,35 +1015,35 @@ $$
 
 Take expectations under the encoder. The first term gives the expected reconstruction log likelihood, and the second subtracts the KL divergence to the prior. Only the first term depends on $\theta$. Differentiating it under the expectation gives the decoder gradient. $\square$
 
-Compare Lemma 9.1 with the weighted gradient in Section 8.1. **One unweighted encoder draw gives an unbiased estimate of the decoder gradient of the ELBO.** To target the likelihood gradient with the same proposal, we can use the ratio of weighted averages. With just one draw its weight cancels. Even though the two updates then coincide, their targets can differ.
+By Lemma 9.1 a single unweighted encoder draw gives an unbiased estimate of the decoder gradient of the ELBO. In the ratio estimator of Section 8.1, a single draw has normalized weight one. Thus for $K=1$ we obtain the same update, although it is generally biased as an estimate of the log likelihood gradient.
 
-If the encoder matches the posterior at the current $\theta$, the two gradients agree there. The example in Section 8.2 shows that they can also agree by coincidence.
+The two gradients agree if the encoder matches the posterior at the current $\theta$. Section 8.2 shows that this condition is sufficient but not necessary.
 
-**Why should the latent code depend on the image?** One might try setting $q_\phi(z\mid x)=p(z)$ for every image. That makes the KL penalty in Lemma 9.1 zero. It also returns us to the independent pairs in Lemma 5.2. For the fixed-variance Gaussian decoder, the best prediction under that objective is the mean face whenever the decoder can represent it. Conditioning the encoder on $x$ lets different images favor different codes.
+For example, setting $q_\phi(z\mid x)=p(z)$ for every image makes the KL penalty in Lemma 9.1 zero. The code and the image are then independent. By Lemma 5.2, the best prediction under the fixed-variance Gaussian decoder is the mean face, provided the decoder can represent it.
 
-The two KL divergences play different roles. The gap in Lemma 7.1 compares the encoder to the **posterior**. The computable penalty in Lemma 9.1 compares it to the **prior**. The reconstruction term rewards the encoder for retaining information about the image.
+The distinction between the two KL divergences matters here. Lemma 9.1 penalizes divergence from the prior. Lemma 7.1 measures the error in the bound by divergence from the posterior, which in general depends on the image.
 
-### 9.3 What changes when we train both networks?
+### 9.3 Joint optimization
 
-A VAE uses one objective for both sets of parameters,
+The decoder reconstructs the input from a code sampled from the encoder. This gives the model its autoencoder structure. We fit the distribution of the code by variational inference, hence the name **variational autoencoder** (VAE). The training objective is
 
 $$
 \max_{\theta,\phi}\;\frac1N\sum_{i=1}^N\mathcal L(\theta,\phi;x_i).
 $$
 
-If a shared encoder can recover every image's posterior for each $\theta$, optimizing out $\phi$ recovers the maximum likelihood objective by Theorem 7.2. In a restricted family, some decoders can have posteriors that are easier to approximate than others. The smallest attainable gap can depend on $\theta$ and change which decoder we learn.
+If the encoder can represent all the posteriors simultaneously for each $\theta$, maximizing over $\phi$ gives the maximum likelihood objective by Theorem 7.2. With a restricted family the smallest attainable gap may vary with $\theta$. A decoder with lower likelihood can then have a higher ELBO if its posterior is easier to approximate.
 
-**Does tightening the bound also stabilize the weights?** Lemma 7.1 measures the gap by $D_{\mathrm{KL}}(q\|p_\theta(z\mid x))$. Theorem 5.4 measures the relative variance of a single weight by $\chi^2(p_\theta(z\mid x)\|q)$. Notice which distribution appears first. A region that $q$ rarely visits contributes little probability mass to the ELBO expectation, yet a large posterior-to-proposal ratio there can dominate the second moment of the weights.
+There is a separate issue if we want to use the fitted encoder for importance sampling. The ELBO gap is $D_{\mathrm{KL}}(q\|p_\theta(z\mid x))$, whereas the relative variance of a single weight is $\chi^2(p_\theta(z\mid x)\|q)$ by Theorem 5.4. A region of small probability under $q$ can contribute little to the KL divergence while dominating the second moment of the weights.
 
-In Section 8.2 the two discrepancies happened to move together because only the Gaussian mean changed. In general a smaller KL need not give a smaller relative variance. The appeal of the ELBO is that it trains both networks with a single computable objective. We still need a way to differentiate it through the encoder's random draw.
+In Section 8.2 both discrepancies decreased as the proposal mean approached the posterior mean. In general a smaller KL divergence need not give a smaller relative variance.
 
 ## Part IV. Optimization and implementation
 
 ## 10. Stochastic Gradient Estimation
 
-We now optimize the ELBO. To estimate its decoder gradient, we sample from $q_\phi(z\mid x)$ and differentiate the conditional log likelihood with respect to $\theta$. For its encoder gradient, changing $\phi$ also changes which values of $z$ we are likely to sample. How do we account for this change?
+To estimate the decoder gradient, we draw a code from $q_\phi(z\mid x)$ and differentiate the conditional log likelihood with respect to $\theta$. For the encoder gradient there is an additional term because the distribution of the draw depends on $\phi$.
 
-### Differentiate the density
+### The score function identity
 
 Consider a general function $f_\phi(x,z)$ evaluated at a draw from the encoder. For a fixed image $x$,
 
@@ -1098,7 +1090,7 @@ $$
  \left[f(x,Z)\nabla_\phi\log q_\phi(Z\mid x)\right].
 $$
 
-**Does the sampling distribution on the right still depend on $\phi$?** Yes. Its change has already contributed the score term. For example, to estimate the gradient at $\phi=\phi_0$, draw $Z_1,\ldots,Z_K$ independently from $q_{\phi_0}(z\mid x)$ and compute
+The sampling distribution on the right still depends on $\phi$. Its derivative has already been included in the score term. To estimate the gradient at $\phi=\phi_0$, draw $Z_1,\ldots,Z_K$ independently from $q_{\phi_0}(z\mid x)$ and compute
 
 $$
 \frac1K\sum_{k=1}^K
@@ -1107,7 +1099,7 @@ $$
 
 Differentiating this gradient formula again would ask for a second derivative.
 
-### Apply the identity to the ELBO
+### Application to the ELBO
 
 The integrand of the ELBO depends explicitly on $\phi$. Holding $x$, $z$ and $\theta$ fixed gives
 
@@ -1116,7 +1108,7 @@ $$
 \allowbreak=-\nabla_\phi\log q_\phi(z\mid x).
 $$
 
-It is tempting to differentiate only this term. What gradient would we get on average?
+This derivative alone has mean zero, as the following lemma shows.
 
 **Lemma 10.2 (Mean of the score).** Under the conditions of Theorem 10.1,
 
@@ -1149,11 +1141,11 @@ Setting $b(x)=0$ gives the original score function estimate. A well-chosen basel
 
 When nonzero, the score points in the direction of steepest increase of the log density at the sampled $z$. In gradient ascent, a draw whose log importance weight exceeds the baseline contributes an update in that direction. This works even when the log importance weight cannot be differentiated with respect to $z$.
 
-Our decoder is a differentiable network. It can tell us how the reconstruction would change if we moved $z$ slightly. Can we use this local derivative?
+The score function estimate makes no use of the derivative of the decoder with respect to $z$. For a differentiable decoder we can use this derivative to construct another estimate.
 
 ## 11. The Reparameterization Trick
 
-Recall Section 2. We can transform a simple source of randomness to draw a sample. Suppose $\epsilon$ has a fixed density independent of $\phi$ and
+As in Section 2, write a draw from the distribution of interest as a transformation of a simpler random variable. Suppose $\epsilon$ has a fixed density independent of $\phi$ and
 
 $$
 Z=T_\phi(x,\epsilon)\sim q_\phi(z\mid x).
@@ -1197,11 +1189,11 @@ Stacking the components and averaging over $\epsilon$ proves the formula. $\squa
 
 The two gradient identities describe the same change in an expectation. In Theorem 10.1, we hold a location $z$ fixed and track how its density changes. In Theorem 11.1, we hold the random input $\epsilon$ fixed and track how its output moves. Both include the explicit dependence of the integrand on $\phi$.
 
-Theorem 2.1 only guaranteed a measurable transformation. Here we also need **a transformation through which we can differentiate**. Which encoder family makes this easy while also letting us evaluate the KL penalty in Lemma 9.1?
+Theorem 2.1 guarantees a measurable sampling map. To apply Theorem 11.1 we also need to differentiate through this map.
 
 ## 12. The Gaussian VAE
 
-We choose a **diagonal Gaussian** encoder. We can sample it by shifting and scaling independent standard normal draws, differentiate through that reparameterization, and compute its KL divergence to the standard Gaussian prior in closed form. The price is conditional independence. For a given $x$, this encoder cannot directly represent correlations between latent coordinates in the posterior.
+A **diagonal Gaussian** encoder admits a particularly simple reparameterization. We shift and scale independent standard normal draws, and the KL divergence to the standard Gaussian prior has a closed form. The diagonal covariance assumption makes the latent coordinates conditionally independent given $x$, so this approximation cannot directly represent posterior correlations between them.
 
 For each input $x$, the encoder returns a mean vector $\mu_\phi(x)$ and a log variance vector $\log\sigma_\phi^2(x)$. These are the two outputs called `mu` and `logvar` in Section 13. Each log variance can take any real value. Exponentiating gives a positive variance for each latent coordinate,
 
@@ -1229,7 +1221,7 @@ $$
 
 This is the distribution function of $\mathcal N(\mu_{\phi,j}(x),\sigma_{\phi,j}^2(x))$. Conditional on $x$, each coordinate uses its own independent $\epsilon_j$. Their joint law is the stated diagonal Gaussian. $\square$
 
-<!-- figure: fixed-noise | One draw, two ways to move it | The dashed line connects zero to the mean. Follow the highlighted draw as you move the sliders. Increasing the mean shifts every point equally. Increasing the standard deviation pushes points away from the mean, with the largest changes at the extremes. -->
+<!-- figure: fixed-noise | Gaussian reparameterization with fixed noise | The dashed line connects zero to the mean. Follow the highlighted draw as you move the sliders. Increasing the mean shifts every point equally. Increasing the standard deviation pushes points away from the mean, with the largest changes at the extremes. -->
 
 **Lemma 12.2 (KL to the standard normal).** For this encoder and the standard normal prior,
 
@@ -1292,7 +1284,7 @@ By Lemma 9.1, the negative ELBO is the expectation of this quantity under $q_\ph
 
 For fixed inputs and parameters, only the squared error depends on the draw. The distribution of $\epsilon$ is fixed. Theorem 11.1 allows us to move the encoder derivative inside the expectation, including the path through the sample. The conditions in Section 6 allow the same exchange for the decoder derivative. Adding the gradients of the deterministic terms proves the gradient claim. $\square$
 
-**What reaches the encoder?** Fix one draw of $\epsilon$ and evaluate all derivatives below at $z=\mu_\phi(x)+\sigma_\phi(x)\odot\epsilon$. The one-draw loss has the following derivative with respect to the mean output,
+**Derivatives with respect to the encoder outputs.** Fix one draw of $\epsilon$ and evaluate all derivatives below at $z=\mu_\phi(x)+\sigma_\phi(x)\odot\epsilon$. The one-draw loss has the following derivative with respect to the mean output,
 
 $$
 \frac{\partial\,\text{loss}}{\partial\mu_{\phi,j}(x)}
@@ -1385,23 +1377,51 @@ def generate(decoder, n, d, sigma_x):
 
 Displaying `mean_x` is common. It shows a conditional mean. The last line also draws the observation noise, as required for an exact sample from our Gaussian model. Neither operation needs an input face image or the encoder.
 
-<!-- figure: latent-faces | A walk through latent space | Drag the point or use the sliders to explore the decoder mean. This hand-drawn example assigns expression and head tilt to separate coordinates. A trained decoder can mix these features. Observation noise is omitted. -->
+<!-- figure: latent-faces | The decoder mean as a function of the latent code | Drag the point or use the sliders to explore the decoder mean. This hand-drawn example assigns expression and head tilt to separate coordinates. A trained decoder can mix these features. Observation noise is omitted. -->
 
 ## 14. From the VAE to IWAE
 
-We wanted to learn a model that generates new images. Maximum likelihood led us to a difficult integral. We tried estimating its value in Section 5, estimating the log likelihood gradient directly in Section 6, and replacing the objective by a lower bound in Section 7. The same posterior appeared three times. Which of these calculations did we implement?
+The ELBO is the expectation of the log importance weight. With $K$ independent draws, averaging the log weights estimates the same bound for every $K$. Taking the logarithm after averaging the weights can give a tighter bound when $K>1$.
 
-The code in Section 13 evaluates the KL divergence to the prior analytically and samples only the reconstruction term. With uniform minibatches and the regularity conditions of Section 6 and Theorem 11.1, backpropagation gives an unbiased estimate of the gradient of the average **negative ELBO**. The gap in Lemma 7.1 explains why a step that improves this bound need not improve the log likelihood.
+### Equivalent expressions for the ELBO
 
-### Can we combine likelihood estimation and variational inference?
+For one image $x$, the definition in Section 7.1 gives
 
-Take $K$ independent draws $Z_1,\ldots,Z_K$ from the encoder for a fixed image $x$. Recall the weight from Section 8.1, now with $q=q_\phi(\cdot\mid x)$,
+$$
+\mathcal L(\theta,\phi;x)
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}
+\left[\log\frac{p_\theta(x,Z)}{q_\phi(Z\mid x)}\right].
+$$
+
+Factoring the joint density as the marginal likelihood times the posterior gives the identity in Lemma 7.1,
+
+$$
+\mathcal L(\theta,\phi;x)
+\allowbreak=\log p_\theta(x)
+\allowbreak-D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p_\theta(z\mid x)\big).
+$$
+
+Factoring the same joint density as the conditional density times the prior gives the expression used in Section 13,
+
+$$
+\mathcal L(\theta,\phi;x)
+\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]
+\allowbreak-D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p(z)\big).
+$$
+
+The second expression explains why maximizing the bound at fixed $\theta$ fits the encoder to the posterior. The last expression makes this optimization feasible, since it requires neither $p_\theta(x)$ nor $p_\theta(z\mid x)$.
+
+The implementation in Section 13 evaluates the KL divergence to the prior analytically and samples only the reconstruction term. With uniform minibatches and the regularity conditions of Section 6 and Theorem 11.1, backpropagation gives an unbiased estimate of the gradient of the average negative ELBO. Since the gap in Lemma 7.1 can change with $\theta$, improving the bound need not improve the log likelihood.
+
+### The importance weighted bound
+
+Take $K$ independent draws $Z_1,\ldots,Z_K$ from the encoder for a fixed image $x$. The importance weight in Section 8.1 is now
 
 $$
 W(z)=\frac{p_\theta(x,z)}{q_\phi(z\mid x)}.
 $$
 
-**Lemma 14.1 (Where we put the logarithm).** Assume $q_\phi(z\mid x)>0$ wherever $p_\theta(z\mid x)>0$, as in Theorem 5.4. Assume positive weights almost surely and finite expectations below. The average weight is unbiased for the marginal likelihood,
+**Lemma 14.1 (Bounds on the log likelihood).** Assume $q_\phi(z\mid x)>0$ wherever $p_\theta(z\mid x)>0$, as in Theorem 5.4. Assume positive weights almost surely and finite expectations below. The average weight is unbiased for the marginal likelihood,
 
 $$
 \mathbb E\!\left[\frac1K\sum_{k=1}^K W(Z_k)\right]
@@ -1434,9 +1454,9 @@ $$
 
 The last equality uses the support condition. Without it the proposal could miss a region of positive posterior mass. $\square$
 
-The **importance weighted autoencoder (IWAE)** optimizes the expected log of the average weight. At $K=1$ this is the ordinary ELBO. Increasing $K$ in the average of the logs reduces sampling variance when it is finite. Increasing $K$ inside the log can also tighten the bound.
+The **importance weighted autoencoder (IWAE)** maximizes the expected log of the average weight. For $K=1$ this is the ordinary ELBO. For $K>1$ the order of the operations matters. Averaging the log weights reduces the variance of an ELBO estimate when that variance is finite. Averaging before taking the logarithm can tighten the bound itself.
 
-The gradient route reappears here too. Hold $\phi$ and the draws fixed. Differentiating the log of the average weight with respect to $\theta$ gives
+To compute the decoder gradient, hold $\phi$ and the draws fixed. Differentiating the log of the average weight gives
 
 $$
 \nabla_\theta\log\!\left(\frac1K\sum_{k=1}^K W(Z_k)\right)
@@ -1444,43 +1464,9 @@ $$
 {\sum_{k=1}^K W(Z_k)}.
 $$
 
-This is the sample ratio from Section 8.1. When we can differentiate under the expectation, this estimator is unbiased for the decoder gradient of the IWAE bound. At finite $K$ it is generally biased for the log likelihood gradient. The same calculation has two interpretations because the targets differ.
+This is precisely the ratio estimator in Section 8.1. When we can differentiate under the expectation, it is unbiased for the decoder gradient of the IWAE bound. For finite $K$ it is generally biased for the log likelihood gradient.
 
-[The next lecture](/teaching/beyond-vae/#section-3) proves how the bound changes with $K$ and examines the learning signal for the encoder.
-
-We introduced $Z$ to make sampling easy. We introduced $q_\phi(z\mid x)$ once we had to explain an observed image. Finally, we introduced $\epsilon$ to differentiate through a draw from $q_\phi(z\mid x)$. At generation time we draw $Z$ from the prior and $\eta$ for the observation noise. The encoder noise $\epsilon$ is no longer needed.
-
-### Three ways to read the ELBO
-
-For a fixed image $x$, the following three expressions are equal. Each answers a different question.
-
-**How did we obtain the objective?** Change the distribution used for Monte Carlo integration and take the expected log weight,
-
-$$
-\mathcal L(\theta,\phi;x)
-\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}
-\left[\log\frac{p_\theta(x,Z)}{q_\phi(Z\mid x)}\right].
-$$
-
-**What does the encoder learn?** With $\theta$ fixed, tightening the bound fits the posterior,
-
-$$
-\mathcal L(\theta,\phi;x)
-\allowbreak=\log p_\theta(x)
-\allowbreak-D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p_\theta(z\mid x)\big).
-$$
-
-**What do we compute in practice?** Evaluate a conditional log likelihood and a divergence to a known prior,
-
-$$
-\mathcal L(\theta,\phi;x)
-\allowbreak=\mathbb E_{Z\sim q_\phi(z\mid x)}[\log p_\theta(x\mid Z)]
-\allowbreak-D_{\mathrm{KL}}\big(q_\phi(z\mid x)\|p(z)\big).
-$$
-
-The second expression contains the two quantities we found difficult to evaluate, $p_\theta(x)$ and $p_\theta(z\mid x)$. In the third expression, both have disappeared. This is why we can train the model.
-
-The name **variational autoencoder** now makes sense. During training, the encoder maps an image to a distribution over latent codes and the decoder reconstructs the image from a sampled code. This gives the autoencoder structure. **We learn the encoder by optimizing over a family of approximate posteriors.** This is the variational part.
+[The next lecture](/teaching/beyond-vae/#section-3) proves that the bound is nondecreasing in $K$ and examines the effect of increasing $K$ on the encoder gradient.
 
 ### Further reading
 
