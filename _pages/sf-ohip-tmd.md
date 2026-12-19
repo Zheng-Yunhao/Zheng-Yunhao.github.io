@@ -1,160 +1,76 @@
 ---
-layout: single
+layout: profile
 title: "SF-OHIP-TMD"
 permalink: /toolkit/sf-ohip-tmd/
-author_profile: true
+instrument: true
 excerpt: "An 8-item, four-factor patient-reported outcome measure for temporomandibular disorders."
+summary: "This short form of the OHIP-TMD measures how temporomandibular disorders affect patients’ oral health-related quality of life."
+features: ["8 items", "4 domains", "1-month recall"]
 ---
 
-**SF-OHIP-TMD** is an 8-item, four-factor short-form patient-reported outcome measure for assessing oral health impact in temporomandibular disorders.
+<section id="sf-ohip-tmd-items-and-scoring" aria-labelledby="administration-instruction">
+  <h2 id="administration-instruction">Questionnaire</h2>
+  <p class="prompt">Over the last month, how often have you experienced the following impacts because of problems with your jaws, teeth, or mouth?</p>
+  <ol class="scale" aria-label="Response options and scores">
+    <li><b>0</b> Never</li>
+    <li><b>1</b> Hardly ever</li>
+    <li><b>2</b> Occasionally</li>
+    <li><b>3</b> Fairly often</li>
+    <li><b>4</b> Very often</li>
+  </ol>
+  <div id="item-set">
+    <div class="pair">
+      <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 22v-4l-3-1v-4H2l3-5a8 8 0 1 1 14 7v7"/><path d="M13 12c-1-1-4-3-4-5a2.2 2.2 0 0 1 4-1 2.2 2.2 0 0 1 4 1c0 2-3 4-4 5Z"/></svg>Psychological Impact</h3>
+      <ol start="1">
+        <li>Have you been upset because of problems with your jaws, teeth, or mouth?</li>
+        <li>Have you felt depressed because of problems with your jaws, teeth, or mouth?</li>
+      </ol>
+    </div>
+    <div class="pair">
+      <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 3a4 4 0 0 1 0 8m2 3q4 1 4 6"/></svg>Social Impact</h3>
+      <ol start="3">
+        <li>Have you had difficulty doing your usual jobs because of problems with your jaws, teeth, or mouth?</li>
+        <li>Have you been unable to work to your full capacity because of problems with your jaws, teeth, or mouth?</li>
+      </ol>
+    </div>
+    <div class="pair">
+      <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5C4-1 1 5 4 11c2 4 1 10 4 10s1-8 4-8 1 8 4 8 2-6 4-10c3-7-1-11-8-7"/></svg>Oral Function</h3>
+      <ol start="5">
+        <li>Have you had difficulty chewing any foods because of problems with your jaws, teeth, or mouth?</li>
+        <li>Have you found it uncomfortable to eat any foods because of problems with your jaws, teeth, or mouth?</li>
+      </ol>
+    </div>
+    <div class="pair">
+      <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg>Orofacial Pain</h3>
+      <ol start="7">
+        <li>Have you had headaches because of problems with your jaws, teeth, or mouth?</li>
+        <li>Have you felt talking was painful because of problems with your jaws, teeth, or mouth?</li>
+      </ol>
+    </div>
+  </div>
+</section>
 
-It was developed and validated as a brief alternative to the original OHIP-TMD while preserving multidimensional assessment of TMD-specific oral health-related quality of life.
+<section aria-labelledby="scoring">
+  <h2 id="scoring">Scoring</h2>
+  <div class="scores">
+    <div>
+      <h3>Total score <span>0–32</span></h3>
+      <p>Add the scores for all eight items. Higher scores indicate a greater impact on oral health-related quality of life.</p>
+    </div>
+    <div>
+      <h3>Domain scores <span>0–8 each</span></h3>
+      <p>Add the two item scores within each domain. For example, the Psychological Impact score is the sum of items 1 and 2.</p>
+    </div>
+  </div>
+  <p id="suggested-reporting-format">Report the total score alongside all four domain scores to show both the overall impact and which areas of daily life are most affected.</p>
+</section>
 
-## Why SF-OHIP-TMD?
-
-Temporomandibular disorders affect patients through pain, jaw function limitation, psychological distress, and social impairment. Existing instruments can be too long for routine clinical monitoring, longitudinal follow-up, large-scale research, and repeated digital assessment.
-
-SF-OHIP-TMD was designed to reduce respondent burden while retaining clinically meaningful multidimensional information.
-
-## Key features
-
-| Feature           | Description                                                  |
-| ----------------- | ------------------------------------------------------------ |
-| Length            | 8 items                                                      |
-| Structure         | Four factors                                                 |
-| Domains           | Psychological impact, social impact, oral function, orofacial pain |
-| Source instrument | OHIP-TMD                                                     |
-| Intended use      | TMD-specific oral health-related quality of life assessment  |
-| Suitable settings | Clinical monitoring, longitudinal studies, epidemiological research, digital health assessment |
-
-## SF-OHIP-TMD Items and Scoring
-
-The SF-OHIP-TMD consists of eight items selected from the OHIP-TMD. It covers four domains: Psychological Impact, Social Impact, Oral Function, and Orofacial Pain.
-
-### Administration instruction
-
-Over the last month, how often have you experienced the following impacts because of problems with your jaws, teeth, or mouth?
-
-Each item is rated using the standard OHIP response scale:
-
-| Response option | Score |
-|---|---:|
-| Never | 0 |
-| Hardly ever | 1 |
-| Occasionally | 2 |
-| Fairly often | 3 |
-| Very often | 4 |
-
-### Item set
-
-<table>
-  <thead>
-    <tr>
-      <th>Domain</th>
-      <th>SF-OHIP-TMD item</th>
-      <th>Item wording</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td rowspan="2"><strong>Psychological Impact</strong></td>
-      <td>Item 1</td>
-      <td>Have you been upset because of problems with your jaws, teeth, or mouth?</td>
-    </tr>
-    <tr>
-      <td>Item 2</td>
-      <td>Have you felt depressed because of problems with your jaws, teeth, or mouth?</td>
-    </tr>
-    <tr>
-      <td rowspan="2"><strong>Social Impact</strong></td>
-      <td>Item 3</td>
-      <td>Have you had difficulty doing your usual jobs because of problems with your jaws, teeth, or mouth?</td>
-    </tr>
-    <tr>
-      <td>Item 4</td>
-      <td>Have you been unable to work to your full capacity because of problems with your jaws, teeth, or mouth?</td>
-    </tr>
-    <tr>
-      <td rowspan="2"><strong>Oral Function</strong></td>
-      <td>Item 5</td>
-      <td>Have you had difficulty chewing any foods because of problems with your jaws, teeth, or mouth?</td>
-    </tr>
-    <tr>
-      <td>Item 6</td>
-      <td>Have you found it uncomfortable to eat any foods because of problems with your jaws, teeth, or mouth?</td>
-    </tr>
-    <tr>
-      <td rowspan="2"><strong>Orofacial Pain</strong></td>
-      <td>Item 7</td>
-      <td>Have you had headaches because of problems with your jaws, teeth, or mouth?</td>
-    </tr>
-    <tr>
-      <td>Item 8</td>
-      <td>Have you felt talking was painful because of problems with your jaws, teeth, or mouth?</td>
-    </tr>
-  </tbody>
-</table>
-
-### Scoring
-
-The SF-OHIP-TMD total score is calculated by adding the scores of all eight items.
-
-The total score ranges from 0 to 32, with higher scores indicating greater TMD-related oral health impact.
-
-Each domain contains two items. The domain score is calculated by adding the scores of the two items within that domain, so each domain score ranges from 0 to 8:
-
-<table>
-  <thead>
-    <tr>
-      <th>Domain</th>
-      <th>Items</th>
-      <th>How to calculate</th>
-      <th>Score range</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Psychological Impact</strong></td>
-      <td>Items 1 and 2</td>
-      <td>Add the scores of Items 1 and 2</td>
-      <td>0–8</td>
-    </tr>
-    <tr>
-      <td><strong>Social Impact</strong></td>
-      <td>Items 3 and 4</td>
-      <td>Add the scores of Items 3 and 4</td>
-      <td>0–8</td>
-    </tr>
-    <tr>
-      <td><strong>Oral Function</strong></td>
-      <td>Items 5 and 6</td>
-      <td>Add the scores of Items 5 and 6</td>
-      <td>0–8</td>
-    </tr>
-    <tr>
-      <td><strong>Orofacial Pain</strong></td>
-      <td>Items 7 and 8</td>
-      <td>Add the scores of Items 7 and 8</td>
-      <td>0–8</td>
-    </tr>
-  </tbody>
-</table>
-
-### Suggested reporting format
-
-When reporting SF-OHIP-TMD results, we recommend presenting both the total score and the four domain scores:
-
-| Score | Range |
-|---|---:|
-| SF-OHIP-TMD total score | 0–32 |
-| Psychological Impact score | 0–8 |
-| Social Impact score | 0–8 |
-| Oral Function score | 0–8 |
-| Orofacial Pain score | 0–8 |
-
-The total score provides a global index of TMD-specific oral health impact, whereas the domain scores help characterize the main source of patient burden.
-
-## Citation
-
-Zheng, Y., Yap, A. U., Wong, H. L., Tao, W., Liu, C., Wang, J., & Xiong, X. (2026). **Development and validation of the short form OHIP-TMD (SF-OHIP-TMD): A four-factor eight-item scale for assessing oral health impact in temporomandibular disorders.** _Clinical Oral Investigations_, 30(6), 277. https://doi.org/10.1007/s00784-026-06964-y
-
+<section aria-labelledby="citation">
+  <h2 id="citation">Development and citation</h2>
+  <p>The short form was developed to reduce the burden of repeated assessments in clinical monitoring, longitudinal studies, epidemiological research and digital health settings.</p>
+  <div class="paper">
+    <a href="https://doi.org/10.1007/s00784-026-06964-y">Development and validation of the short form OHIP-TMD (SF-OHIP-TMD): A four-factor eight-item scale for assessing oral health impact in temporomandibular disorders. <span aria-hidden="true">↗</span></a>
+    <p>Zheng, Y., Yap, A. U., Wong, H. L., Tao, W., Liu, C., Wang, J., &amp; Xiong, X. (2026). <em>Clinical Oral Investigations</em>, 30(6), 277.</p>
+    <a href="https://doi.org/10.1007/s00784-026-06964-y">doi.org/10.1007/s00784-026-06964-y</a>
+  </div>
+</section>

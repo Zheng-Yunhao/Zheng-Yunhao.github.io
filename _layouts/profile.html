@@ -29,13 +29,16 @@
   {% endif %}
   <script defer src="{{ base_path }}/assets/js/lecture.js?v=3"></script>
   {% endif %}
+  {% if page.instrument %}
+  <link rel="stylesheet" href="{{ base_path }}/assets/css/instrument.css">
+  {% endif %}
 </head>
 <body id="top">
   <header class="wrap mast">
     <nav aria-label="Main" id="site-nav">
       <a href="{{ base_path }}/"{% if page.url == "/" %} aria-current="page"{% endif %}>Home</a>
       {% for link in site.data.navigation.main %}
-      <a href="{{ link.url | relative_url }}"{% if page.url == link.url %} aria-current="page"{% elsif page.lecture and link.url == "/teaching/" %} aria-current="location"{% endif %}>{{ link.title }}</a>
+      <a href="{{ link.url | relative_url }}"{% if page.url == link.url %} aria-current="page"{% elsif page.instrument and link.url == "/toolkit/" %} aria-current="location"{% elsif page.lecture and link.url == "/teaching/" %} aria-current="location"{% endif %}>{{ link.title }}</a>
       {% endfor %}
     </nav>
     <button type="button" class="theme" aria-label="Dark mode" hidden>
@@ -47,7 +50,21 @@
   </header>
   <main>
     {% assign person = site.author %}
-    {% if page.lecture %}
+    {% if page.instrument %}
+    <div class="intro">
+      <div class="wrap instrument-head">
+        <div>
+          <a href="{{ base_path }}/toolkit/">← Toolkit</a>
+          <h1>{{ page.title }}</h1>
+          <p id="why-sf-ohip-tmd">{{ page.summary }}</p>
+          <ul id="key-features" aria-label="Key features">
+            {% for feature in page.features %}<li>{{ feature }}</li>{% endfor %}
+          </ul>
+        </div>
+        <img src="{{ base_path }}/images/measure.svg" alt="" width="360" height="320">
+      </div>
+    </div>
+    {% elsif page.lecture %}
     <div class="lecture-head">
       <div class="wrap">
         <div>
@@ -121,6 +138,8 @@
       </div>
     </div>
     <script src="{{ base_path }}/assets/js/papers.js"></script>
+    {% elsif page.instrument %}
+    <div class="wrap instrument">{{ content }}</div>
     {% elsif page.url == "/toolkit/" %}
     <div class="wrap tools">{{ content }}</div>
     {% else %}

@@ -1,0 +1,116 @@
+.instrument-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6%;
+  padding-block: 32px;
+}
+.instrument-head a { font-size: 15px; font-weight: 500 }
+.instrument-head h1 { margin: 11px 0 12px }
+.instrument-head p { max-width: 640px; font-size: 18px; line-height: 1.6 }
+.instrument-head img { width: min(30%,285px); height: auto; margin: -18px 3% -18px 0 }
+[data-theme=dark] .instrument-head img { opacity: .85 }
+.instrument-head ul {
+  display: flex;
+  padding: 0;
+  margin: 19px 0 0;
+  list-style: none;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.instrument-head li + li { border-left: 1px solid var(--mark); margin-left: 18px; padding-left: 18px }
+.instrument { padding-block: 42px 65px }
+.instrument [id], .instrument section { scroll-margin-top: 24px }
+.instrument section + section { margin-top: 40px }
+.prompt { font-size: 18px }
+.scale {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  background: var(--wash);
+  border-radius: 6px;
+  padding-block: 17px;
+  margin: 20px 0 9px;
+}
+.scale li { display: flex; gap: 11px; justify-content: center; align-items: center }
+.scale li + li { border-left: 1px solid var(--line) }
+.scale b { color: var(--blue); font: 26px/1.1 var(--serif) }
+.pair {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  gap: 3%;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.pair h3 { display: flex; align-items: flex-start; gap: 12px; color: var(--blue); font-size: 17px }
+.pair svg { width: 24px; flex: none; stroke-width: 1.55 }
+.pair ol { list-style: decimal; padding-left: 1.5em; font-size: inherit }
+.pair li { padding-left: 8px }
+.pair li + li { margin-top: 11px }
+.pair li::marker { color: var(--blue); font-weight: 600 }
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; margin-bottom: 18px }
+.scores h3 { margin-bottom: 10px }
+.scores span { color: var(--blue); margin-left: 9px; font: 22px var(--serif) }
+.paper { margin-top: 20px; padding-left: 20px; border-left: 2px solid var(--mark); font-size: 15px; overflow-wrap: anywhere }
+.paper a:first-child { display: block; font-size: 17px; font-weight: 600; line-height: 1.5 }
+.paper p { margin: 6px 0 3px }
+
+@media (max-width: 1000px) {
+  .scale li { flex-direction: column; gap: 5px }
+  .pair { grid-template-columns: 200px 1fr }
+}
+@media (max-width: 790px) {
+  .instrument-head { position: relative; display: block; padding-block: 24px }
+  .instrument-head img { position: absolute; top: 7px; right: 0; width: min(22%,110px); margin: 0 }
+  .instrument-head p, .prompt { font-size: 16px }
+  .instrument-head ul { font-size: 14px; margin-top: 15px }
+  .instrument { padding-block: 28px 44px }
+  .instrument section + section { margin-top: 30px }
+  .pair, .scores { grid-template-columns: 1fr; gap: 14px }
+  .pair { padding-block: 18px }
+  .pair h3, .scores h3 { margin-bottom: 0 }
+  .scale { font-size: 14px }
+}
+@media (max-width: 540px) {
+  .instrument-head h1 { font-size: clamp(29px,8vw,37px) }
+  .instrument-head img { top: 14px; width: 24% }
+  .instrument-head li + li { margin-left: 10px; padding-left: 10px }
+  .scale { grid-template-columns: 1fr; padding: 6px 18px; margin-block: 16px 4px }
+  .scale li { flex-direction: row; justify-content: flex-start; padding-block: 6px; font-size: 15px }
+  .scale b { font-size: 21px; width: 24px; text-align: center }
+  .scale li + li { border-left: 0; border-top: 1px solid var(--line) }
+  .paper { padding-left: 14px }
+}
+@media (max-width: 374px) {
+  .instrument-head ul { font-size: 13px }
+  .instrument h2 { font-size: 25px }
+}
+@media print {
+  @page { margin: 14mm }
+  :root, :root[data-theme=dark] {
+    color-scheme: light;
+    --paper: white;
+    --ink: #222;
+    --blue: #234669;
+    --heading: #111;
+    --line: #bbb;
+  }
+  .mast, footer, .instrument-head a, .instrument-head img, h2::after { display: none }
+  .wrap { width: 100%; padding: 0 }
+  .intro { border: none; background: none }
+  .instrument-head h1 { font-size: 22pt; margin: 0 0 4pt }
+  body, .instrument-head p, .instrument-head ul, .prompt, .paper, .paper a:first-child, .scale li { font-size: 10pt; line-height: 1.35 }
+  .instrument-head ul, .paper { margin-top: 6pt }
+  .instrument h2 { margin: 13pt 0 6pt; font-size: 16pt }
+  .instrument h3 { font-size: 11pt; margin: 0 }
+  .instrument section + section { margin-top: 0 }
+  .scale { grid-template-columns: repeat(5,1fr); padding: 0; margin: 9pt 0 3pt }
+  .scale li { flex-direction: row; padding: 0; gap: 4pt; border: none }
+  .scale b, .scores span { font-size: 12pt; width: auto }
+  .pair { display: block; padding-block: 6pt; break-inside: avoid }
+  .pair svg { display: none }
+  .pair li + li { margin-top: 2pt }
+  .scores { grid-template-columns: 1fr 1fr; margin-bottom: 6pt }
+  .paper, .scores { break-inside: avoid }
+}
