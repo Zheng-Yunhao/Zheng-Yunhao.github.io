@@ -49,7 +49,7 @@ redirect_from:
 <section class="updates" aria-labelledby="news">
   <h2 id="news">News</h2>
   <ol>
-    <li><time datetime="2026-12">Dec 2026</time>Our <a href="https://doi.org/10.1111/joor.70414">study of TMD pain and oral health-related quality of life</a> was published online in <em>Journal of Oral Rehabilitation</em>!</li>
+    <li><time datetime="2026-12">Dec 2026</time>Our <a href="https://doi.org/10.1111/joor.70414">study of TMD pain and oral health-related quality of life</a> was accepted by <em>Journal of Oral Rehabilitation</em>!</li>
     <li><time datetime="2026-11">Nov 2026</time>Honored to receive the <strong>National Scholarship for Graduate Students</strong>!</li>
     <li><time datetime="2026-06">Jun 2026</time>Our paper on the <a href="https://doi.org/10.1111/joor.70239">latent structure of the Oral Behaviours Checklist</a> was accepted by <em>Journal of Oral Rehabilitation</em>!</li>
     <li><time datetime="2026-05">May 2026</time>Our paper on the <a href="https://doi.org/10.1007/s00784-026-06964-y">development and validation of the SF-OHIP-TMD</a> was accepted by <em>Clinical Oral Investigations</em>!</li>
