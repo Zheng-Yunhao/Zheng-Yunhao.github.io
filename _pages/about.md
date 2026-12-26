@@ -59,3 +59,13 @@ redirect_from:
     <li><time datetime="2025-12">Dec 2025</time>My first-authored paper "Development and Validation of the Short Form OHIP-TMD (SF-OHIP-TMD)" has been accepted to <strong>IADR 2026 Oral</strong>!</li>
   </ol>
 </section>
+
+<section class="honors" aria-labelledby="honors">
+  <h2 id="honors">Selected Honors &amp; Awards</h2>
+  <ol>
+    <li><time datetime="2026">2026</time><span>National Scholarship for Graduate Students</span></li>
+    <li><time datetime="2026">2026</time><span>First-Class Graduate Scholarship, Sichuan University</span></li>
+    <li><time datetime="2024">2024</time><span>Outstanding Graduate of Sichuan University</span></li>
+    <li><time datetime="2018">2018</time><span>First Prize, 32nd Chinese Chemistry Olympiad (Fujian Division), Chinese Chemical Society</span></li>
+  </ol>
+</section>

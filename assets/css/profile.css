@@ -127,7 +127,7 @@ h1 span {
 .columns {
   display: grid;
   grid-template-columns: 1.8fr 1fr;
-  gap: clamp(48px, 7vw, 104px);
+  gap: 39px clamp(48px, 7vw, 104px);
   padding-block: 50px 72px;
 }
 h2 {
@@ -172,6 +172,10 @@ ol { padding: 0; list-style: none; font-size: 15.5px; line-height: 1.62 }
 .updates li:first-child::after { background: var(--mark) }
 time { display: block; margin-bottom: 4px; color: var(--quiet); font-size: 13px; font-weight: 600; letter-spacing: .02em }
 strong { font-weight: 600 }
+.honors { grid-column: 1 / -1 }
+.honors ol { display: grid; gap: 12px }
+.honors li { display: grid; grid-template-columns: 4ch 1fr; gap: 20px; align-items: baseline }
+.honors time { margin: 0; font-variant-numeric: tabular-nums }
 .updates li a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--blue) 30%, transparent) }
 .updates li a:hover { text-decoration-color: currentColor }
 footer { border-top: 1px solid var(--line); padding-block: 25px; color: var(--quiet); font-size: 14px; gap: 24px }
@@ -186,7 +190,7 @@ footer a { color: inherit }
   .identity { gap: 26px; min-height: 270px }
   .role { font-size: 17px }
   .campus { width: 54%; height: 100%; object-fit: cover; object-position: 64% center; mask-image: linear-gradient(to right, transparent 12%, black 52%) }
-  .columns { grid-template-columns: 1.65fr 1fr; gap: 5% }
+  .columns { grid-template-columns: 1.65fr 1fr; gap: 39px 5% }
 }
 @media (max-width: 960px) {
   .identity { gap: 22px; padding-block: 32px; min-height: 230px }
